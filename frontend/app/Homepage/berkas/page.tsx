@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import UserSidebar from "../_components/user-sidebar";
+import { useUserSidebar } from "../_components/user-sidebar-context";
 import {
   ACCESS_TOKEN_KEY,
   USER_EMAIL_KEY,
@@ -118,9 +118,9 @@ function mapBackendDocument(doc: DocumentItem): UploadedDocument {
 
 export default function UnggahKelolaBerkasPage() {
   const router = useRouter();
+  const { openMobileMenu } = useUserSidebar();
   const [documents, setDocuments] = useState<UploadedDocument[]>([]);
   const [isLoadingDocs, setIsLoadingDocs] = useState(true);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [previewDoc, setPreviewDoc] = useState<UploadedDocument | null>(null);
@@ -307,26 +307,17 @@ export default function UnggahKelolaBerkasPage() {
   const userNip = currentEmployee?.nip || "Pegawai Terdaftar";
 
   return (
-    <div className="min-h-screen bg-[#F8F9FF] text-[#121C2A] font-sans antialiased flex flex-col md:flex-row selection:bg-[#3366CC] selection:text-white">
-      {/* 1. SIDEBAR */}
-      <UserSidebar
-        activePage="berkas"
-        mobileMenuOpen={mobileMenuOpen}
-        onCloseMobileMenu={() => setMobileMenuOpen(false)}
-      />
-
-      {/* 2. MAIN CONTENT AREA */}
-      <div className="flex-1 md:pl-[var(--user-sidebar-w,260px)] transition-all duration-300 flex flex-col min-w-0">
-        {/* Top Header */}
-        <header className="sticky top-0 z-30 h-[82px] bg-white border-b border-slate-200 px-4 sm:px-8 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => setMobileMenuOpen(true)}
-              className="p-2 -ml-2 rounded-xl text-slate-600 hover:bg-slate-100 md:hidden transition-colors"
-              aria-label="Buka menu"
-            >
-              <Menu className="w-5 h-5" />
-            </button>
+    <div className="w-full flex-1 flex flex-col min-w-0 text-[#121C2A] font-sans antialiased selection:bg-[#3366CC] selection:text-white">
+      {/* Top Header */}
+      <header className="sticky top-0 z-20 h-[82px] bg-white border-b border-slate-200 px-4 sm:px-8 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <button
+            onClick={openMobileMenu}
+            className="p-2 -ml-2 rounded-xl text-slate-600 hover:bg-slate-100 md:hidden transition-colors cursor-pointer"
+            aria-label="Buka menu"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
             <div className="flex flex-col">
               <h1 className="text-base font-bold text-[#121C2A] flex items-center gap-2">
                 <span>Unggah &amp; Kelola Berkas</span>
@@ -807,7 +798,6 @@ export default function UnggahKelolaBerkasPage() {
             </div>
           </motion.div>
         </main>
-      </div>
 
       {/* 3. MODAL PREVIEW DOKUMEN */}
       <AnimatePresence>
