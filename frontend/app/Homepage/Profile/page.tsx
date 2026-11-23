@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
-import UserSidebar from "../_components/user-sidebar";
+import { useUserSidebar } from "../_components/user-sidebar-context";
 import {
   ACCESS_TOKEN_KEY,
   USER_EMAIL_KEY,
@@ -111,7 +111,7 @@ function SkeletonCard({ rows = 4 }: { rows?: number }) {
 
 export default function ProfilePage() {
   const router = useRouter();
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const { openMobileMenu } = useUserSidebar();
   const [todayFormatted, setTodayFormatted] = useState("Memuat tanggal...");
 
   // State data pegawai
@@ -191,23 +191,17 @@ export default function ProfilePage() {
     : "-";
 
   return (
-    <div className="min-h-screen bg-[#F4F6FB] text-[#121C2A] font-sans antialiased flex flex-col md:flex-row selection:bg-[#3366CC] selection:text-white">
-      <UserSidebar
-        activePage="profil"
-        mobileMenuOpen={mobileMenuOpen}
-        onCloseMobileMenu={() => setMobileMenuOpen(false)}
-      />
-
-      <div className="flex-1 md:pl-[var(--user-sidebar-w,260px)] transition-all duration-300 flex flex-col min-w-0">
-        {/* TOPBAR */}
-        <header className="sticky top-0 z-30 h-[82px] bg-white border-b border-slate-200 px-4 sm:px-8 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <button
-              onClick={() => setMobileMenuOpen(true)}
-              className="p-2 -ml-1 rounded-lg text-slate-500 hover:bg-slate-100 md:hidden transition-colors"
-            >
-              <Menu className="w-5 h-5" />
-            </button>
+    <div className="w-full flex-1 flex flex-col min-w-0 text-[#121C2A] font-sans antialiased selection:bg-[#3366CC] selection:text-white">
+      {/* TOPBAR */}
+      <header className="sticky top-0 z-20 h-[82px] bg-white border-b border-slate-200 px-4 sm:px-8 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <button
+            onClick={openMobileMenu}
+            className="p-2 -ml-1 rounded-lg text-slate-500 hover:bg-slate-100 md:hidden transition-colors cursor-pointer"
+            aria-label="Buka menu"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
             <div>
               <h1 className="text-sm font-bold text-[#121C2A]">Profil Pegawai</h1>
               <p className="text-[11px] text-slate-500 leading-none mt-0.5">Data Kepegawaian Terintegrasi</p>
@@ -615,7 +609,6 @@ export default function ProfilePage() {
           )}
 
         </main>
-      </div>
     </div>
   );
 }
