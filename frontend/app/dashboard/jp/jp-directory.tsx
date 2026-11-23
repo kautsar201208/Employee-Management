@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -13,15 +13,17 @@ import {
   RefreshCw,
   ChevronLeft,
   ChevronRight,
-  ChevronDown,
   Info,
   BookOpen,
-  ArrowUpDown,
-  Sparkles,
-  Award,
   X,
+  Eye,
+  Pencil,
+  Trash2,
+  Plus,
+  RotateCcw,
+  Check,
 } from "lucide-react";
-import { Skeleton, SkeletonTableRow } from "../_components/skeleton";
+import { SkeletonTableRow } from "../_components/skeleton";
 import {
   ACCESS_TOKEN_KEY,
   getEmployees,
@@ -30,24 +32,23 @@ import {
 import { getLocalEmployeePhoto } from "@/lib/employeePhotos";
 
 // =====================================================================
-// DATA JP DARI EXCEL: Rekap_Jumlah_JP_Bangkom_Perpegawai_Pusbanglin_2026
+// DATA JP DEFAULT DARI EXCEL
 // Update: S.D. Minggu I Oktober 2026
 // Aturan:
 // - PNS  : 30 JP / tahun
 // - PPPK : 24 JP / tahun
 // - PPPK Paruh Waktu : Tidak ikut
 // - Tubel / CLTN : JP di-0-kan, status sesuai Tubel / CLTN
-// - Purwaning Linanda Ratnasari: Sedang proses (kursus bahasa Prancis)
 // =====================================================================
 
-type JPRaw = {
+export type JPRaw = {
   no: number;
   nama: string;
   jp: number | "Tubel" | "CLTN";
   keterangan?: string;
 };
 
-const JP_DATA_RAW: JPRaw[] = [
+const JP_DATA_RAW_DEFAULT: JPRaw[] = [
   { no: 1,  nama: "Achmad Zulfahmi",                jp: 60 },
   { no: 2,  nama: "Ade Kurniawan",                  jp: 70 },
   { no: 3,  nama: "Adi Budiwiyanto",                jp: 68 },
@@ -121,6 +122,8 @@ const JP_DATA_RAW: JPRaw[] = [
   { no: 66, nama: "Yan Ferianto",                    jp: 145 },
 ];
 
+const LOCAL_STORAGE_KEY = "pusbanglin_jp_records_v1";
+
 function normalizeName(s: string) {
   return s
     .toLowerCase()
@@ -166,17 +169,28 @@ function getStatusLabel(status: string | null | undefined): string {
   return status;
 }
 
-type JPRow = {
+export type JPRow = {
   no: number;
   nama: string;
+  nip?: string;
   jabatan: string;
   statusKepegawaian: string;
   displayJp: number;
+  rawJp: number | "Tubel" | "CLTN";
   jpTarget: number | null;
   jpStatus: "melampaui" | "belum" | "tubel" | "cltn" | "tidak_ikut";
   sedangProses: boolean;
   keteranganProses?: string;
   photoUrl: string | null;
+};
+
+type FormDataJP = {
+  no?: number;
+  nama: string;
+  type: "reguler" | "tubel" | "cltn";
+  jpValue: number | string;
+  isProses: boolean;
+  keterangan: string;
 };
 
 const ROWS_PER_PAGE = 25;
@@ -185,15 +199,63 @@ export default function JPDirectory() {
   const [employees, setEmployees] = useState<ApiEmployee[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
+  const [feedback, setFeedback] = useState<{ type: "success" | "error"; message: string } | null>(null);
+
+  // Data JP State (Disinkronkan dengan localStorage)
+  const [jpRecords, setJpRecords] = useState<JPRaw[]>(JP_DATA_RAW_DEFAULT);
+  const [isLoadedStorage, setIsLoadedStorage] = useState(false);
+
+  // Search & Filter & Pagination
   const [search, setSearch] = useState("");
   const [filterStatus, setFilterStatus] = useState<"all" | "melampaui" | "belum" | "khusus">("all");
   const [sortOption, setSortOption] = useState<"name_asc" | "jp_desc" | "jp_asc">("name_asc");
   const [page, setPage] = useState(1);
 
+  // Modals state
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [formMode, setFormMode] = useState<"add" | "edit">("add");
+  const [formData, setFormData] = useState<FormDataJP>({
+    nama: "",
+    type: "reguler",
+    jpValue: 30,
+    isProses: false,
+    keterangan: "",
+  });
+
+  const [detailRow, setDetailRow] = useState<JPRow | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<JPRow | null>(null);
+
+  // 1. Baca dari localStorage saat mount
+  useEffect(() => {
+    try {
+      const stored = localStorage.getItem(LOCAL_STORAGE_KEY);
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setJpRecords(parsed);
+        }
+      }
+    } catch (e) {
+      console.error("Gagal membaca localStorage JP:", e);
+    } finally {
+      setIsLoadedStorage(true);
+    }
+  }, []);
+
+  // Simpan data JP ke state & localStorage
+  function updateAndPersistJp(records: JPRaw[]) {
+    setJpRecords(records);
+    try {
+      localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(records));
+    } catch (e) {
+      console.error("Gagal menyimpan ke localStorage:", e);
+    }
+  }
+
+  // 2. Load data pegawai untuk mencocokkan NIP, foto, jabatan, dan status kepegawaian
   useEffect(() => {
     const token = sessionStorage.getItem(ACCESS_TOKEN_KEY);
     if (!token) {
-      setError("Sesi login tidak tersedia. Silakan masuk kembali.");
       setIsLoading(false);
       return;
     }
@@ -207,9 +269,17 @@ export default function JPDirectory() {
       .finally(() => setIsLoading(false));
   }, []);
 
+  // Auto clear feedback message setelah 4 detik
+  useEffect(() => {
+    if (feedback) {
+      const timer = setTimeout(() => setFeedback(null), 4000);
+      return () => clearTimeout(timer);
+    }
+  }, [feedback]);
+
   // Gabungkan data JP dengan data database pegawai
   const rows: JPRow[] = useMemo(() => {
-    return JP_DATA_RAW.map((raw) => {
+    return jpRecords.map((raw) => {
       const emp = employees.find((e) =>
         matchName(raw.nama, e.nama_lengkap || e.nama || "")
       );
@@ -254,9 +324,11 @@ export default function JPDirectory() {
       return {
         no: raw.no,
         nama: raw.nama,
+        nip: emp?.nip || undefined,
         jabatan,
         statusKepegawaian,
         displayJp,
+        rawJp: raw.jp,
         jpTarget,
         jpStatus,
         sedangProses: !!raw.keterangan,
@@ -264,7 +336,7 @@ export default function JPDirectory() {
         photoUrl: photoUrl || null,
       };
     });
-  }, [employees]);
+  }, [jpRecords, employees]);
 
   // Urutkan & Filter
   const filteredAndSorted = useMemo(() => {
@@ -290,7 +362,8 @@ export default function JPDirectory() {
         (r) =>
           r.nama.toLowerCase().includes(q) ||
           r.jabatan.toLowerCase().includes(q) ||
-          r.statusKepegawaian.toLowerCase().includes(q)
+          r.statusKepegawaian.toLowerCase().includes(q) ||
+          (r.nip && r.nip.toLowerCase().includes(q))
       );
     }
 
@@ -333,7 +406,6 @@ export default function JPDirectory() {
     setError("");
     const token = sessionStorage.getItem(ACCESS_TOKEN_KEY);
     if (!token) {
-      setError("Sesi login tidak tersedia.");
       setIsLoading(false);
       return;
     }
@@ -341,6 +413,118 @@ export default function JPDirectory() {
       .then((data) => setEmployees(data))
       .catch(() => setError("Gagal memperbarui data pegawai."))
       .finally(() => setIsLoading(false));
+  }
+
+  // --- CRUD ACTIONS ---
+
+  // 1. Buka Modal Tambah
+  function openAddModal() {
+    setFormMode("add");
+    setFormData({
+      nama: "",
+      type: "reguler",
+      jpValue: 30,
+      isProses: false,
+      keterangan: "",
+    });
+    setIsFormOpen(true);
+  }
+
+  // 2. Buka Modal Edit
+  function openEditModal(row: JPRow) {
+    setFormMode("edit");
+    let type: "reguler" | "tubel" | "cltn" = "reguler";
+    let jpValue: number | string = row.displayJp;
+
+    if (row.rawJp === "Tubel") {
+      type = "tubel";
+      jpValue = 0;
+    } else if (row.rawJp === "CLTN") {
+      type = "cltn";
+      jpValue = 0;
+    }
+
+    setFormData({
+      no: row.no,
+      nama: row.nama,
+      type,
+      jpValue,
+      isProses: row.sedangProses,
+      keterangan: row.keteranganProses || "",
+    });
+    setIsFormOpen(true);
+  }
+
+  // 3. Simpan Form (Tambah atau Ubah)
+  function handleFormSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (!formData.nama.trim()) {
+      setFeedback({ type: "error", message: "Nama pegawai wajib diisi!" });
+      return;
+    }
+
+    let finalJp: number | "Tubel" | "CLTN" = 0;
+    if (formData.type === "tubel") {
+      finalJp = "Tubel";
+    } else if (formData.type === "cltn") {
+      finalJp = "CLTN";
+    } else {
+      finalJp = Math.max(0, Number(formData.jpValue) || 0);
+    }
+
+    const finalKeterangan = formData.isProses && formData.keterangan.trim()
+      ? formData.keterangan.trim()
+      : undefined;
+
+    if (formMode === "add") {
+      // Tentukan nomor urut baru
+      const maxNo = jpRecords.reduce((max, r) => Math.max(max, r.no), 0);
+      const newRecord: JPRaw = {
+        no: maxNo + 1,
+        nama: formData.nama.trim(),
+        jp: finalJp,
+        keterangan: finalKeterangan,
+      };
+
+      const nextRecords = [...jpRecords, newRecord];
+      updateAndPersistJp(nextRecords);
+      setFeedback({ type: "success", message: `Data JP untuk "${newRecord.nama}" berhasil ditambahkan!` });
+    } else {
+      // Mode Edit
+      const nextRecords = jpRecords.map((r) => {
+        if (r.no === formData.no) {
+          return {
+            ...r,
+            nama: formData.nama.trim(),
+            jp: finalJp,
+            keterangan: finalKeterangan,
+          };
+        }
+        return r;
+      });
+      updateAndPersistJp(nextRecords);
+      setFeedback({ type: "success", message: `Data JP untuk "${formData.nama}" berhasil diperbarui!` });
+    }
+
+    setIsFormOpen(false);
+  }
+
+  // 4. Hapus Record
+  function confirmDelete() {
+    if (!deleteTarget) return;
+    const targetName = deleteTarget.nama;
+    const nextRecords = jpRecords.filter((r) => r.no !== deleteTarget.no);
+    updateAndPersistJp(nextRecords);
+    setDeleteTarget(null);
+    setFeedback({ type: "success", message: `Data JP untuk "${targetName}" berhasil dihapus!` });
+  }
+
+  // 5. Reset ke data default Excel
+  function handleResetDefault() {
+    if (window.confirm("Apakah Anda yakin ingin mengembalikan data JP ke data awal (66 pegawai dari file Excel)? Semua data kustom akan direset.")) {
+      updateAndPersistJp(JP_DATA_RAW_DEFAULT);
+      setFeedback({ type: "success", message: "Data JP berhasil direset ke data default Excel!" });
+    }
   }
 
   return (
@@ -368,17 +552,54 @@ export default function JPDirectory() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2 self-start sm:self-center">
+        <div className="flex items-center gap-2 self-start sm:self-center flex-wrap">
+          <button
+            type="button"
+            onClick={openAddModal}
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-bold text-white bg-[#2563EB] hover:bg-blue-700 rounded-xl shadow-xs transition-all cursor-pointer"
+          >
+            <Plus size={15} />
+            Tambah Data JP
+          </button>
+
           <button
             type="button"
             onClick={handleRefresh}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200/90 rounded-xl hover:bg-slate-50 hover:border-slate-300 transition-all shadow-xs cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200/90 rounded-xl hover:bg-slate-50 hover:border-slate-300 transition-all shadow-xs cursor-pointer"
+            title="Muat ulang data pegawai"
           >
             <RefreshCw size={14} className={`text-slate-600 ${isLoading ? "animate-spin" : ""}`} />
             Muat Ulang
           </button>
         </div>
       </header>
+
+      {/* ── NOTIFIKASI FEEDBACK ── */}
+      {feedback && (
+        <div
+          className={`p-3.5 rounded-xl border flex items-center justify-between text-xs sm:text-sm font-medium transition-all ${
+            feedback.type === "success"
+              ? "bg-emerald-50 border-emerald-200 text-emerald-800"
+              : "bg-rose-50 border-rose-200 text-rose-800"
+          }`}
+        >
+          <div className="flex items-center gap-2">
+            {feedback.type === "success" ? (
+              <CheckCircle2 size={16} className="text-emerald-600 shrink-0" />
+            ) : (
+              <AlertTriangle size={16} className="text-rose-600 shrink-0" />
+            )}
+            <span>{feedback.message}</span>
+          </div>
+          <button
+            type="button"
+            onClick={() => setFeedback(null)}
+            className="text-slate-400 hover:text-slate-600 p-1"
+          >
+            <X size={14} />
+          </button>
+        </div>
+      )}
 
       {/* ── INFO BOX TARGET JP ── */}
       <div className="p-4 rounded-2xl bg-blue-50/70 border border-blue-200/80 text-blue-900 text-xs sm:text-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-3 shadow-2xs">
@@ -556,11 +777,11 @@ export default function JPDirectory() {
       <div className="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-2xs space-y-3">
         <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-center">
           {/* SEARCH BOX */}
-          <div className="md:col-span-6 relative">
+          <div className="md:col-span-5 relative">
             <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
             <input
               type="text"
-              placeholder="Cari nama pegawai atau jabatan..."
+              placeholder="Cari nama pegawai, NIP, atau jabatan..."
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
@@ -597,16 +818,29 @@ export default function JPDirectory() {
           </div>
 
           {/* URUTKAN */}
-          <div className="md:col-span-3">
+          <div className="md:col-span-2">
             <select
               value={sortOption}
               onChange={(e) => setSortOption(e.target.value as any)}
               className="w-full px-3 py-2.5 text-xs sm:text-sm bg-slate-50/80 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB] transition-all text-slate-700 truncate cursor-pointer"
             >
-              <option value="name_asc">Urut Nama (A - Z)</option>
+              <option value="name_asc">Nama (A - Z)</option>
               <option value="jp_desc">JP Tertinggi</option>
               <option value="jp_asc">JP Terendah</option>
             </select>
+          </div>
+
+          {/* RESET DATA DEFAULT BUTTON */}
+          <div className="md:col-span-2 flex justify-end">
+            <button
+              type="button"
+              onClick={handleResetDefault}
+              className="inline-flex items-center gap-1.5 px-3 py-2.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-all cursor-pointer w-full justify-center"
+              title="Reset data JP kembali ke data bawaan Excel"
+            >
+              <RotateCcw size={13} />
+              Reset Awal
+            </button>
           </div>
         </div>
 
@@ -671,16 +905,17 @@ export default function JPDirectory() {
                 <th className="py-3 px-3.5 text-center">Status Kepeg.</th>
                 <th className="py-3 px-4 text-center">Jam Pelajaran (JP)</th>
                 <th className="py-3 px-4 text-center">Status</th>
+                <th className="py-3 px-4 text-center w-28">Aksi</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {isLoading ? (
+              {isLoading && !isLoadedStorage ? (
                 Array.from({ length: 10 }).map((_, i) => (
-                  <SkeletonTableRow key={i} cols={6} />
+                  <SkeletonTableRow key={i} cols={7} />
                 ))
               ) : pageRows.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-12 text-center text-slate-400">
+                  <td colSpan={7} className="py-12 text-center text-slate-400">
                     Tidak ada pegawai yang cocok dengan filter.
                   </td>
                 </tr>
@@ -726,7 +961,7 @@ export default function JPDirectory() {
                               </span>
                               {row.sedangProses && (
                                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-amber-100 text-amber-800 border border-amber-300 shadow-2xs">
-                                  <Clock size={11} className="animate-spin text-amber-600" />
+                                  <Clock size={11} className="text-amber-600" />
                                   Sedang Proses
                                 </span>
                               )}
@@ -825,6 +1060,41 @@ export default function JPDirectory() {
                           </span>
                         )}
                       </td>
+
+                      {/* AKSI (CRUD) */}
+                      <td className="py-3 px-4 text-center">
+                        <div className="flex items-center justify-center gap-1">
+                          {/* LIHAT DETAIL */}
+                          <button
+                            type="button"
+                            onClick={() => setDetailRow(row)}
+                            className="p-1.5 rounded-lg text-slate-500 hover:text-[#2563EB] hover:bg-blue-50 transition-colors cursor-pointer"
+                            title="Lihat Detail JP Pegawai"
+                          >
+                            <Eye size={15} />
+                          </button>
+
+                          {/* UBAH DATA */}
+                          <button
+                            type="button"
+                            onClick={() => openEditModal(row)}
+                            className="p-1.5 rounded-lg text-slate-500 hover:text-amber-600 hover:bg-amber-50 transition-colors cursor-pointer"
+                            title="Ubah Data JP"
+                          >
+                            <Pencil size={15} />
+                          </button>
+
+                          {/* HAPUS DATA */}
+                          <button
+                            type="button"
+                            onClick={() => setDeleteTarget(row)}
+                            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                            title="Hapus Data JP"
+                          >
+                            <Trash2 size={15} />
+                          </button>
+                        </div>
+                      </td>
                     </tr>
                   );
                 })
@@ -868,6 +1138,397 @@ export default function JPDirectory() {
           </div>
         )}
       </div>
+
+      {/* =====================================================================
+          MODAL 1: FORM TAMBAH / UBAH DATA JP
+      ===================================================================== */}
+      {isFormOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-in fade-in duration-200"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsFormOpen(false);
+          }}
+        >
+          <div className="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-lg w-full overflow-hidden animate-in zoom-in-95 duration-200">
+            {/* Modal Header */}
+            <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 bg-slate-50/80">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-blue-100 text-[#2563EB] flex items-center justify-center">
+                  <GraduationCap size={18} />
+                </div>
+                <div>
+                  <h3 className="font-bold text-slate-800 text-sm sm:text-base">
+                    {formMode === "add" ? "Tambah Data Jam Belajar (JP)" : "Ubah Data Jam Belajar (JP)"}
+                  </h3>
+                  <p className="text-[11px] text-slate-500">
+                    {formMode === "add" ? "Tambahkan capaian JP pegawai baru" : `Mengubah data untuk ${formData.nama}`}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsFormOpen(false)}
+                className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 rounded-lg transition-colors cursor-pointer"
+              >
+                <X size={18} />
+              </button>
+            </div>
+
+            {/* Modal Body / Form */}
+            <form onSubmit={handleFormSubmit} className="p-5 space-y-4">
+              {/* Nama Pegawai */}
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Nama Pegawai <span className="text-rose-500">*</span>
+                </label>
+                {formMode === "add" ? (
+                  <div>
+                    <input
+                      type="text"
+                      list="employee-names-list"
+                      placeholder="Ketik atau pilih nama pegawai..."
+                      value={formData.nama}
+                      onChange={(e) => setFormData({ ...formData, nama: e.target.value })}
+                      required
+                      className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB] transition-all"
+                    />
+                    <datalist id="employee-names-list">
+                      {employees.map((emp) => {
+                        const n = emp.nama_lengkap || emp.nama || "";
+                        return <option key={emp.id} value={n} />;
+                      })}
+                    </datalist>
+                    <p className="text-[11px] text-slate-400 mt-1">
+                      Pilih dari database pegawai atau ketik nama baru
+                    </p>
+                  </div>
+                ) : (
+                  <input
+                    type="text"
+                    value={formData.nama}
+                    onChange={(e) => setFormData({ ...formData, nama: e.target.value })}
+                    required
+                    className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB] transition-all font-medium text-slate-800"
+                  />
+                )}
+              </div>
+
+              {/* Tipe Status JP */}
+              <div>
+                <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                  Status / Jenis Jam Pelajaran <span className="text-rose-500">*</span>
+                </label>
+                <div className="grid grid-cols-3 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setFormData({ ...formData, type: "reguler" })}
+                    className={`px-3 py-2 text-xs font-semibold rounded-xl border text-center transition-all cursor-pointer ${
+                      formData.type === "reguler"
+                        ? "bg-[#2563EB] text-white border-[#2563EB] shadow-xs"
+                        : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+                    }`}
+                  >
+                    Reguler (Isi JP)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setFormData({ ...formData, type: "tubel", jpValue: 0 })}
+                    className={`px-3 py-2 text-xs font-semibold rounded-xl border text-center transition-all cursor-pointer ${
+                      formData.type === "tubel"
+                        ? "bg-amber-600 text-white border-amber-600 shadow-xs"
+                        : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+                    }`}
+                  >
+                    Tugas Belajar
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setFormData({ ...formData, type: "cltn", jpValue: 0 })}
+                    className={`px-3 py-2 text-xs font-semibold rounded-xl border text-center transition-all cursor-pointer ${
+                      formData.type === "cltn"
+                        ? "bg-slate-700 text-white border-slate-700 shadow-xs"
+                        : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+                    }`}
+                  >
+                    CLTN
+                  </button>
+                </div>
+              </div>
+
+              {/* Input Jam Pelajaran (JP) jika reguler */}
+              {formData.type === "reguler" && (
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                    Jumlah Jam Pelajaran (JP) <span className="text-rose-500">*</span>
+                  </label>
+                  <div className="relative">
+                    <input
+                      type="number"
+                      min="0"
+                      step="1"
+                      required
+                      value={formData.jpValue}
+                      onChange={(e) => setFormData({ ...formData, jpValue: e.target.value })}
+                      placeholder="Contoh: 30"
+                      className="w-full px-3.5 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB] transition-all font-bold text-slate-800"
+                    />
+                    <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">
+                      JP
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-slate-400 mt-1">
+                    Standar kelulusan: PNS &ge; 30 JP/thn, PPPK &ge; 24 JP/thn
+                  </p>
+                </div>
+              )}
+
+              {/* Checkbox Sedang Proses */}
+              <div className="pt-2 border-t border-slate-100">
+                <label className="flex items-start gap-2.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={formData.isProses}
+                    onChange={(e) => setFormData({ ...formData, isProses: e.target.checked })}
+                    className="mt-0.5 rounded border-slate-300 text-[#2563EB] focus:ring-[#2563EB]"
+                  />
+                  <div>
+                    <span className="text-xs font-semibold text-slate-700">
+                      Tandai sedang proses / kursus belum selesai
+                    </span>
+                    <p className="text-[11px] text-slate-400">
+                      Akan menampilkan badge &ldquo;Sedang Proses&rdquo; pada tabel
+                    </p>
+                  </div>
+                </label>
+              </div>
+
+              {/* Keterangan Proses (jika dicentang) */}
+              {formData.isProses && (
+                <div>
+                  <label className="block text-xs font-semibold text-slate-700 mb-1.5">
+                    Keterangan Proses
+                  </label>
+                  <textarea
+                    rows={2}
+                    value={formData.keterangan}
+                    onChange={(e) => setFormData({ ...formData, keterangan: e.target.value })}
+                    placeholder="Contoh: Masih proses (belum selesai) kursus bahasa Prancis dari Biro OSDM"
+                    className="w-full px-3.5 py-2 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#2563EB]/20 focus:border-[#2563EB] transition-all"
+                  />
+                </div>
+              )}
+
+              {/* Form Actions */}
+              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
+                <button
+                  type="button"
+                  onClick={() => setIsFormOpen(false)}
+                  className="px-4 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition-all cursor-pointer"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2 text-xs font-bold text-white bg-[#2563EB] hover:bg-blue-700 rounded-xl shadow-xs transition-all cursor-pointer"
+                >
+                  {formMode === "add" ? "Simpan Data JP" : "Simpan Perubahan"}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* =====================================================================
+          MODAL 2: DETAIL PROFIL & JP PEGAWAI (READ)
+      ===================================================================== */}
+      {detailRow && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-in fade-in duration-200"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setDetailRow(null);
+          }}
+        >
+          <div className="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-md w-full overflow-hidden animate-in zoom-in-95 duration-200">
+            {/* Header Profil */}
+            <div className="p-5 border-b border-slate-100 bg-linear-to-b from-blue-50/50 to-white">
+              <div className="flex items-start justify-between">
+                <div className="flex items-center gap-3.5">
+                  <div className="w-14 h-14 rounded-full overflow-hidden shrink-0 bg-blue-100 text-[#2563EB] font-bold flex items-center justify-center text-lg border-2 border-white shadow-sm">
+                    {detailRow.photoUrl ? (
+                      <Image
+                        src={detailRow.photoUrl}
+                        alt={detailRow.nama}
+                        width={56}
+                        height={56}
+                        className="w-full h-full object-cover object-top"
+                        unoptimized
+                      />
+                    ) : (
+                      getInitials(detailRow.nama)
+                    )}
+                  </div>
+                  <div>
+                    <h3 className="font-extrabold text-slate-800 text-base leading-tight">
+                      {detailRow.nama}
+                    </h3>
+                    {detailRow.nip && (
+                      <p className="text-xs text-slate-400 mt-0.5 font-mono">
+                        NIP: {detailRow.nip}
+                      </p>
+                    )}
+                    <span className="inline-block mt-1 px-2.5 py-0.5 rounded-full text-[10.5px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                      {detailRow.statusKepegawaian}
+                    </span>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setDetailRow(null)}
+                  className="p-1 text-slate-400 hover:text-slate-600 rounded-lg"
+                >
+                  <X size={18} />
+                </button>
+              </div>
+            </div>
+
+            {/* Konten Detail */}
+            <div className="p-5 space-y-3.5 text-xs sm:text-sm">
+              <div className="flex items-center justify-between py-2 border-b border-slate-100">
+                <span className="text-slate-500 font-medium">Jabatan</span>
+                <span className="font-semibold text-slate-800 text-right">{detailRow.jabatan}</span>
+              </div>
+
+              <div className="flex items-center justify-between py-2 border-b border-slate-100">
+                <span className="text-slate-500 font-medium">Jam Pelajaran Terdata</span>
+                <span className="font-extrabold text-slate-900 text-base">
+                  {detailRow.jpStatus === "tubel" ? "0 JP (Tubel)" : detailRow.jpStatus === "cltn" ? "0 JP (CLTN)" : `${detailRow.displayJp} JP`}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between py-2 border-b border-slate-100">
+                <span className="text-slate-500 font-medium">Target Minimal Tahunan</span>
+                <span className="font-semibold text-slate-700">
+                  {detailRow.jpTarget ? `${detailRow.jpTarget} JP / tahun` : "Tidak Diwajibkan"}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between py-2 border-b border-slate-100">
+                <span className="text-slate-500 font-medium">Status Capaian</span>
+                <div>
+                  {detailRow.jpStatus === "melampaui" && (
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                      <CheckCircle2 size={13} className="text-emerald-600" />
+                      Sudah Melampaui
+                    </span>
+                  )}
+                  {detailRow.jpStatus === "belum" && (
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                      <XCircle size={13} className="text-rose-600" />
+                      Belum Melampaui
+                    </span>
+                  )}
+                  {detailRow.jpStatus === "tubel" && (
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">
+                      <AlertTriangle size={13} className="text-amber-600" />
+                      Tugas Belajar
+                    </span>
+                  )}
+                  {detailRow.jpStatus === "cltn" && (
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200">
+                      CLTN
+                    </span>
+                  )}
+                  {detailRow.jpStatus === "tidak_ikut" && (
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-slate-50 text-slate-500 border border-slate-200">
+                      Tidak Ikut
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {detailRow.sedangProses && detailRow.keteranganProses && (
+                <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs">
+                  <div className="font-bold flex items-center gap-1.5 mb-1 text-amber-900">
+                    <Clock size={13} />
+                    Status Dalam Proses
+                  </div>
+                  <p className="leading-relaxed">{detailRow.keteranganProses}</p>
+                </div>
+              )}
+            </div>
+
+            {/* Footer Modal Detail */}
+            <div className="p-4 bg-slate-50/80 border-t border-slate-100 flex items-center justify-between">
+              <button
+                type="button"
+                onClick={() => {
+                  const target = detailRow;
+                  setDetailRow(null);
+                  openEditModal(target);
+                }}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-amber-700 bg-amber-100/70 hover:bg-amber-100 rounded-lg transition-colors cursor-pointer"
+              >
+                <Pencil size={13} />
+                Ubah Data
+              </button>
+              <button
+                type="button"
+                onClick={() => setDetailRow(null)}
+                className="px-4 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-200 rounded-lg transition-colors cursor-pointer"
+              >
+                Tutup
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* =====================================================================
+          MODAL 3: KONFIRMASI HAPUS (DELETE)
+      ===================================================================== */}
+      {deleteTarget && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-xs animate-in fade-in duration-200"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setDeleteTarget(null);
+          }}
+        >
+          <div className="bg-white rounded-2xl shadow-xl border border-slate-200 max-w-sm w-full p-5 space-y-4 animate-in zoom-in-95 duration-200">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                <Trash2 size={20} />
+              </div>
+              <div>
+                <h3 className="font-bold text-slate-800 text-sm">Hapus Data Jam Belajar?</h3>
+                <p className="text-xs text-slate-500">Tindakan ini tidak dapat dibatalkan.</p>
+              </div>
+            </div>
+
+            <p className="text-xs text-slate-600 leading-relaxed bg-slate-50 p-3 rounded-xl border border-slate-100">
+              Apakah Anda yakin ingin menghapus catatan JP untuk pegawai{" "}
+              <strong className="text-slate-800 font-bold">&ldquo;{deleteTarget.nama}&rdquo;</strong>?
+            </p>
+
+            <div className="flex items-center justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setDeleteTarget(null)}
+                className="px-3.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-100 rounded-xl transition-all cursor-pointer"
+              >
+                Batal
+              </button>
+              <button
+                type="button"
+                onClick={confirmDelete}
+                className="px-4 py-2 text-xs font-bold text-white bg-rose-600 hover:bg-rose-700 rounded-xl shadow-xs transition-all cursor-pointer"
+              >
+                Ya, Hapus
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
