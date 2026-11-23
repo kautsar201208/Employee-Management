@@ -254,7 +254,12 @@ export async function getEmployees(accessToken: string, signal?: AbortSignal): P
   }
 
   const result = await readApiResponse<ApiEmployee[]>(response);
-  return Array.isArray(result.data) ? result.data : [];
+  const emps = Array.isArray(result.data) ? result.data : [];
+  return emps.sort((a, b) => {
+    const nameA = a.nama_lengkap || a.nama || "";
+    const nameB = b.nama_lengkap || b.nama || "";
+    return nameA.localeCompare(nameB, "id-ID", { sensitivity: "base" });
+  });
 }
 
 export async function getEmployeeById(accessToken: string, id: string, signal?: AbortSignal): Promise<ApiEmployee> {
@@ -610,7 +615,10 @@ export async function getOutsourcingEmployees(accessToken: string): Promise<Outs
   if (!json?.success) {
     throw new Error(json?.message || "Gagal mengambil data pegawai alih daya.");
   }
-  return Array.isArray(json.data) ? json.data : [];
+  const list = Array.isArray(json.data) ? json.data : [];
+  return list.sort((a, b) =>
+    (a.nama_lengkap || "").localeCompare(b.nama_lengkap || "", "id-ID", { sensitivity: "base" })
+  );
 }
 
 export async function createOutsourcingEmployee(

@@ -9,6 +9,15 @@ export function middleware(request: NextRequest) {
 
   const isLoggedIn = role !== "";
 
+  // ── Jika sudah login & membuka halaman auth, redirect ke halaman yang sesuai ──
+  if (pathname === "/auth/login" || pathname === "/auth/register") {
+    if (isLoggedIn) {
+      return NextResponse.redirect(
+        new URL(role === "admin" ? "/dashboard" : "/Homepage/Profile", request.url)
+      );
+    }
+  }
+
   // ── Jika belum login & mencoba akses area protected, redirect ke login ──
   const isProtected =
     pathname.startsWith("/dashboard") || pathname.startsWith("/Homepage");

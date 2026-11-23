@@ -198,13 +198,12 @@ export default function PensionDirectory() {
     });
   }, [pensionRecords, query, bupFilter, statusFilter, yearFilter, timKerjaFilter]);
 
-  // Sort by pension urgency: nearest pension date first
+  // Urutkan data berdasarkan abjad nama pegawai (A-Z)
   const sortedRecords = useMemo(() => {
     return [...filteredRecords].sort((a, b) => {
-      // Prioritize those with valid TMT
-      if (!a.tmtPensiun) return 1;
-      if (!b.tmtPensiun) return -1;
-      return a.tmtPensiun.getTime() - b.tmtPensiun.getTime();
+      const nameA = a.employee.nama_lengkap || a.employee.nama || "";
+      const nameB = b.employee.nama_lengkap || b.employee.nama || "";
+      return nameA.localeCompare(nameB, "id-ID", { sensitivity: "base" });
     });
   }, [filteredRecords]);
 

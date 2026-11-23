@@ -14,6 +14,7 @@ import {
   ApiEmployee,
 } from "@/lib/api";
 import { formatIndonesianDate } from "@/lib/employee-date";
+import { getLocalEmployeePhoto } from "@/lib/employeePhotos";
 import {
   Briefcase,
   Menu,
@@ -179,7 +180,11 @@ export default function ProfilePage() {
 
   // Derived data
   const displayName = employee?.nama_lengkap || employee?.nama || "-";
-  const displayPhoto = employee?.profile_image || null;
+  const localPhoto = getLocalEmployeePhoto(employee);
+  const displayPhoto =
+    (!imageError && employee?.profile_image)
+      ? employee.profile_image
+      : localPhoto;
   const masaKerja = hitungMasaKerja(employee?.tmt_cpns);
   const tmtSejak = employee?.tmt_cpns
     ? `TMT CPNS Sejak ${new Date(employee.tmt_cpns).getFullYear()}`

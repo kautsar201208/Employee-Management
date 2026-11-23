@@ -151,9 +151,15 @@ export default function KPDirectory() {
     fetchEmployees();
   }, []);
 
-  // Proses seluruh pegawai ke dalam KPRecord
+  // Proses seluruh pegawai ke dalam KPRecord (diurutkan abjad A-Z)
   const kpRecords = useMemo(() => {
-    return employees.map((emp) => processEmployeeKP(emp, new Date(), customPointsMap));
+    return employees
+      .map((emp) => processEmployeeKP(emp, new Date(), customPointsMap))
+      .sort((a, b) => {
+        const nameA = a.employee.nama_lengkap || a.employee.nama || "";
+        const nameB = b.employee.nama_lengkap || b.employee.nama || "";
+        return nameA.localeCompare(nameB, "id-ID", { sensitivity: "base" });
+      });
   }, [employees, customPointsMap]);
 
   // Statistik Ringkasan

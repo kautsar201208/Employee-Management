@@ -2735,12 +2735,15 @@ input {
   color: var(--blue-dark);
   font-size: 22px;
   font-weight: 700;
+  border: 3px solid #fff;
+  box-shadow: 0 4px 12px rgba(18, 28, 42, 0.12);
 }
 
 .employee-profile-photo-image {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: top center;
 }
 
 .employee-profile-close {

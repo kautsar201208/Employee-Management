@@ -31,8 +31,8 @@ const integerFormatter = new Intl.NumberFormat("id-ID", {
   maximumFractionDigits: 0,
 });
 const dayFormatter = new Intl.NumberFormat("id-ID", {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 0,
 });
 
 function numberValue(value: number | string): number {
@@ -41,7 +41,8 @@ function numberValue(value: number | string): number {
 }
 
 function formatDays(value: number | string): string {
-  return dayFormatter.format(numberValue(value));
+  // Truncate ke integer (buang desimal, tidak dibulatkan ke atas)
+  return dayFormatter.format(Math.trunc(numberValue(value)));
 }
 
 function getEmployeeName(row: AttendanceSummary): string {
@@ -165,8 +166,13 @@ export default function AttendanceDirectory() {
 
     loadData
       .then(([summaryData, employeeData]) => {
+        const sortedEmployees = [...employeeData].sort((a, b) => {
+          const nameA = a.nama_lengkap || a.nama || "";
+          const nameB = b.nama_lengkap || b.nama || "";
+          return nameA.localeCompare(nameB, "id-ID", { sensitivity: "base" });
+        });
         setSummaries(summaryData);
-        setEmployees(employeeData);
+        setEmployees(sortedEmployees);
       })
       .catch((loadError: unknown) => {
         if (loadError instanceof DOMException && loadError.name === "AbortError") return;

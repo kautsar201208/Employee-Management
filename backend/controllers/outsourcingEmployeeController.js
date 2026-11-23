@@ -9,7 +9,7 @@ const getOutsourcingEmployees = async (req, res) => {
         const { data, error } = await supabaseAdmin
             .from("outsourcing_employees")
             .select("*")
-            .order("no", { ascending: true });
+            .order("nama_lengkap", { ascending: true });
 
         if (error) {
             console.error("Supabase outsourcing employees error:", error);
@@ -21,11 +21,17 @@ const getOutsourcingEmployees = async (req, res) => {
             });
         }
 
+        const sortedData = (data || []).sort((a, b) => {
+            const nameA = a.nama_lengkap || "";
+            const nameB = b.nama_lengkap || "";
+            return nameA.localeCompare(nameB, "id-ID", { sensitivity: "base" });
+        });
+
         return res.status(200).json({
             success: true,
             message: "Data pegawai alih daya berhasil diambil",
-            total: data.length,
-            data: data
+            total: sortedData.length,
+            data: sortedData
         });
     } catch (error) {
         console.error("Get outsourcing employees error:", error);

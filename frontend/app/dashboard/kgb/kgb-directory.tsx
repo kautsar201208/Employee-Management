@@ -330,33 +330,12 @@ export default function KGBDirectory() {
     employeeStatusFilter,
   ]);
 
-  // Sort: Urgensi prioritas (lewat tempo > segera < 3 bulan > tahun berjalan > mendatang > maksimal)
+  // Sort: Nama pegawai sesuai abjad (A-Z)
   const sortedRecords = useMemo(() => {
     return [...filteredRecords].sort((a, b) => {
-      // Prioritas status urgensi
-      const priorityOrder: Record<string, number> = {
-        lewat_tempo: 1,
-        segera: 2,
-        tahun_berjalan: 3,
-        mendatang: 4,
-        maksimal: 5,
-        tidak_diketahui: 6,
-      };
-
-      const pA = priorityOrder[a.status] || 99;
-      const pB = priorityOrder[b.status] || 99;
-
-      if (pA !== pB) return pA - pB;
-
-      // Jika sama-sama lewat tempo atau sama-sama segera, urutkan berdasarkan hari terdekat
-      if (a.kgbSelanjutnya && b.kgbSelanjutnya) {
-        return a.kgbSelanjutnya.getTime() - b.kgbSelanjutnya.getTime();
-      }
-
-      if (a.kgbSelanjutnya) return -1;
-      if (b.kgbSelanjutnya) return 1;
-
-      return 0;
+      const nameA = a.employee.nama_lengkap || a.employee.nama || "";
+      const nameB = b.employee.nama_lengkap || b.employee.nama || "";
+      return nameA.localeCompare(nameB, "id-ID", { sensitivity: "base" });
     });
   }, [filteredRecords]);
 

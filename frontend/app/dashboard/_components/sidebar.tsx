@@ -6,6 +6,7 @@ import {
   CalendarDays,
   ClipboardCheck,
   FolderKanban,
+  GraduationCap,
   House,
   TrendingUp,
   UserCheck,
@@ -27,7 +28,8 @@ export type PageId =
   | "pensiun"
   | "attendance"
   | "kgb"
-  | "kp";
+  | "kp"
+  | "jp";
 
 type MenuItem = {
   id: PageId;
@@ -108,6 +110,12 @@ const MENU_GROUPS: MenuGroup[] = [
         href: "/dashboard/kp",
         icon: TrendingUp,
       },
+      {
+        id: "jp",
+        label: "Jam Belajar (JP)",
+        href: "/dashboard/jp",
+        icon: GraduationCap,
+      },
     ],
   },
 ];
@@ -123,6 +131,7 @@ function useActivePage(): PageId {
   if (pathname.startsWith("/dashboard/attendance")) return "attendance";
   if (pathname.startsWith("/dashboard/kgb")) return "kgb";
   if (pathname.startsWith("/dashboard/kp")) return "kp";
+  if (pathname.startsWith("/dashboard/jp")) return "jp";
   return "dashboard";
 }
 

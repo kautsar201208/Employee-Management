@@ -73,7 +73,7 @@ const getEmployees = async (req, res) => {
 
         // ADMIN → melihat semua pegawai
         if (req.role === "admin") {
-            query = query.order("no", { ascending: true });
+            query = query.order("nama_lengkap", { ascending: true });
         }
 
         // USER → hanya melihat data pegawainya sendiri
@@ -87,7 +87,7 @@ const getEmployees = async (req, res) => {
 
             query = query
                 .eq("auth_user_id", req.user.id)
-                .order("no", { ascending: true });
+                .order("nama_lengkap", { ascending: true });
         }
 
         else {
@@ -109,11 +109,17 @@ const getEmployees = async (req, res) => {
             });
         }
 
+        const formattedData = data.map(formatEmployeeData).sort((a, b) => {
+            const nameA = a.nama_lengkap || a.nama || "";
+            const nameB = b.nama_lengkap || b.nama || "";
+            return nameA.localeCompare(nameB, "id-ID", { sensitivity: "base" });
+        });
+
         return res.status(200).json({
             success: true,
             message: "Data pegawai berhasil diambil",
-            total: data.length,
-            data: data.map(formatEmployeeData)
+            total: formattedData.length,
+            data: formattedData
         });
 
     } catch (error) {
@@ -251,7 +257,7 @@ const searchEmployees = async (req, res) => {
         }
 
         const { data, error } = await query
-            .order("no", { ascending: true });
+            .order("nama_lengkap", { ascending: true });
 
         if (error) {
             console.log("SUPABASE ERROR:", error);
@@ -263,11 +269,17 @@ const searchEmployees = async (req, res) => {
             });
         }
 
+        const formattedData = data.map(formatEmployeeData).sort((a, b) => {
+            const nameA = a.nama_lengkap || a.nama || "";
+            const nameB = b.nama_lengkap || b.nama || "";
+            return nameA.localeCompare(nameB, "id-ID", { sensitivity: "base" });
+        });
+
         return res.status(200).json({
             success: true,
             message: "Pencarian pegawai berhasil",
-            total: data.length,
-            data: data.map(formatEmployeeData)
+            total: formattedData.length,
+            data: formattedData
         });
 
     } catch (error) {
@@ -345,7 +357,7 @@ const filterEmployees = async (req, res) => {
         }
 
         const { data, error } = await query
-            .order("no", { ascending: true });
+            .order("nama_lengkap", { ascending: true });
 
         if (error) {
             console.log("SUPABASE ERROR:", error);
@@ -357,11 +369,17 @@ const filterEmployees = async (req, res) => {
             });
         }
 
+        const formattedData = data.map(formatEmployeeData).sort((a, b) => {
+            const nameA = a.nama_lengkap || a.nama || "";
+            const nameB = b.nama_lengkap || b.nama || "";
+            return nameA.localeCompare(nameB, "id-ID", { sensitivity: "base" });
+        });
+
         return res.status(200).json({
             success: true,
             message: "Filter data pegawai berhasil",
-            total: data.length,
-            data: data.map(formatEmployeeData)
+            total: formattedData.length,
+            data: formattedData
         });
 
     } catch (error) {

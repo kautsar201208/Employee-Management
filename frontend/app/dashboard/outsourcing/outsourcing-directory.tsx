@@ -127,7 +127,12 @@ export default function OutsourcingDirectory() {
 
     const minDelay = new Promise((resolve) => setTimeout(resolve, 600));
     const req = getOutsourcingEmployees(token)
-      .then(setEmployees)
+      .then((data) => {
+        const sorted = (data || []).sort((a, b) =>
+          (a.nama_lengkap || "").localeCompare(b.nama_lengkap || "", "id-ID", { sensitivity: "base" })
+        );
+        setEmployees(sorted);
+      })
       .catch((err: unknown) => {
         setError(
           err instanceof Error ? err.message : "Gagal mengambil data pegawai alih daya."
@@ -180,12 +185,16 @@ export default function OutsourcingDirectory() {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return employees.filter((e) => {
-      const haystack = `${e.nama_lengkap} ${e.jabatan} ${e.satuan_kerja}`.toLowerCase();
-      const matchQuery = !q || haystack.includes(q);
-      const matchJabatan = jabatanFilter === "all" || e.jabatan === jabatanFilter;
-      return matchQuery && matchJabatan;
-    });
+    return employees
+      .filter((e) => {
+        const haystack = `${e.nama_lengkap} ${e.jabatan} ${e.satuan_kerja}`.toLowerCase();
+        const matchQuery = !q || haystack.includes(q);
+        const matchJabatan = jabatanFilter === "all" || e.jabatan === jabatanFilter;
+        return matchQuery && matchJabatan;
+      })
+      .sort((a, b) =>
+        (a.nama_lengkap || "").localeCompare(b.nama_lengkap || "", "id-ID", { sensitivity: "base" })
+      );
   }, [employees, query, jabatanFilter]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / ROWS_PER_PAGE));
@@ -249,7 +258,11 @@ export default function OutsourcingDirectory() {
         setFeedback({ type: "success", message: `Data ${updated.nama_lengkap} berhasil diperbarui.` });
       } else {
         const created = await createOutsourcingEmployee(token, input);
-        setEmployees((prev) => [...prev, created].sort((a, b) => (a.no ?? 0) - (b.no ?? 0)));
+        setEmployees((prev) =>
+          [...prev, created].sort((a, b) =>
+            (a.nama_lengkap || "").localeCompare(b.nama_lengkap || "", "id-ID", { sensitivity: "base" })
+          )
+        );
         setFeedback({ type: "success", message: `${created.nama_lengkap} berhasil ditambahkan.` });
       }
       setIsFormOpen(false);

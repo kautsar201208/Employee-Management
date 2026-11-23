@@ -60,10 +60,16 @@ const getAttendanceSummaries = async (req, res) => {
             });
         }
 
+        const sortedData = (data || []).sort((a, b) => {
+            const nameA = a.employee?.nama_lengkap || a.employee?.nama || "";
+            const nameB = b.employee?.nama_lengkap || b.employee?.nama || "";
+            return nameA.localeCompare(nameB, "id-ID", { sensitivity: "base" });
+        });
+
         return res.status(200).json({
             success: true,
             message: "Rekap kehadiran berhasil diambil",
-            data
+            data: sortedData
         });
     } catch (error) {
         console.error("Get attendance summaries error:", error);

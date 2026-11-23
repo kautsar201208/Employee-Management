@@ -4,8 +4,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Eye, EyeOff } from "lucide-react";
-import { useState, useSyncExternalStore, type FormEvent } from "react";
+import { useState, useEffect, useSyncExternalStore, type FormEvent } from "react";
 import { ACCESS_TOKEN_KEY, USER_EMAIL_KEY, USER_ROLE_KEY, loginWithBackend } from "@/lib/api";
+
+const DEV_AUTO_EMAIL = process.env.NEXT_PUBLIC_DEV_AUTO_EMAIL ?? "";
+const DEV_AUTO_PASSWORD = process.env.NEXT_PUBLIC_DEV_AUTO_PASSWORD ?? "";
 
 const REMEMBERED_EMAIL_KEY = "pusbanglin_remembered_email";
 
@@ -36,6 +39,32 @@ export default function LoginPage() {
     getRememberedEmailSnapshot,
     getServerRememberedEmailSnapshot
   );
+
+  // ── Auto-login untuk development ──
+  useEffect(() => {
+    if (!DEV_AUTO_EMAIL || !DEV_AUTO_PASSWORD) return;
+    // Jika sudah ada token aktif, langsung redirect
+    const existingToken = sessionStorage.getItem(ACCESS_TOKEN_KEY);
+    if (existingToken) {
+      router.replace("/dashboard");
+      return;
+    }
+    // Auto-login sekali saat komponen mount
+    setIsSubmitting(true);
+    loginWithBackend(DEV_AUTO_EMAIL, DEV_AUTO_PASSWORD)
+      .then(({ accessToken, role }) => {
+        sessionStorage.setItem(ACCESS_TOKEN_KEY, accessToken);
+        sessionStorage.setItem(USER_EMAIL_KEY, DEV_AUTO_EMAIL);
+        sessionStorage.setItem(USER_ROLE_KEY, role);
+        document.cookie = `pusbanglin_role=${role}; path=/; SameSite=Lax`;
+        router.replace(role === "admin" ? "/dashboard" : "/Homepage/Profile");
+      })
+      .catch(() => {
+        // Jika auto-login gagal, biarkan form login biasa
+        setIsSubmitting(false);
+      });
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

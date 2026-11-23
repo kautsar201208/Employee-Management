@@ -26,6 +26,7 @@ import {
   type EmployeeInput,
 } from "@/lib/api";
 import { formatIndonesianDate } from "@/lib/employee-date";
+import { getLocalEmployeePhoto } from "@/lib/employeePhotos";
 
 const EMPLOYEES_PER_PAGE = 25;
 
@@ -375,22 +376,40 @@ function toEmployeeRow(employee: ApiEmployee, index: number): EmployeeRow {
     keterangan: keterangan || "Aktif",
     joined: employee.tmt_golongan || "—",
     initials: initials || "?",
-    profileImage: employee.profile_image || null,
+    profileImage: employee.profile_image || getLocalEmployeePhoto(employee) || null,
   };
 }
 
 function EmployeeListAvatar({
   imageUrl,
+  employee,
   name,
   initials,
 }: {
-  imageUrl: string | null;
+  imageUrl?: string | null;
+  employee?: ApiEmployee | EmployeeRow | null;
   name: string;
   initials: string;
 }) {
+  const localPhoto = getLocalEmployeePhoto(employee as any);
+  const initialUrl = imageUrl || (employee as any)?.profile_image || (employee as any)?.profileImage || localPhoto;
+  const [currentUrl, setCurrentUrl] = useState<string | null>(initialUrl);
   const [imageFailed, setImageFailed] = useState(false);
 
-  if (!imageUrl || imageFailed) {
+  useEffect(() => {
+    setCurrentUrl(initialUrl);
+    setImageFailed(false);
+  }, [initialUrl]);
+
+  const handleImageError = () => {
+    if (currentUrl && localPhoto && currentUrl !== localPhoto) {
+      setCurrentUrl(localPhoto);
+    } else {
+      setImageFailed(true);
+    }
+  };
+
+  if (!currentUrl || imageFailed) {
     return (
       <span aria-hidden="true" className="employees-initials">
         {initials}
@@ -403,11 +422,59 @@ function EmployeeListAvatar({
       alt={`Foto profil ${name}`}
       className="employees-initials employees-profile-image"
       height={36}
-      onError={() => setImageFailed(true)}
-      src={imageUrl}
+      onError={handleImageError}
+      src={currentUrl}
       unoptimized
       width={36}
     />
+  );
+}
+
+function EmployeeProfileAvatar({
+  employee,
+}: {
+  employee?: ApiEmployee | null;
+}) {
+  const localPhoto = getLocalEmployeePhoto(employee);
+  const initialSrc = employee?.profile_image || localPhoto;
+  const [src, setSrc] = useState<string | null>(initialSrc);
+  const [imageFailed, setImageFailed] = useState(false);
+
+  useEffect(() => {
+    setSrc(initialSrc);
+    setImageFailed(false);
+  }, [initialSrc]);
+
+  const handleImageError = () => {
+    if (src && localPhoto && src !== localPhoto) {
+      setSrc(localPhoto);
+    } else {
+      setImageFailed(true);
+    }
+  };
+
+  const name = employee?.nama_lengkap || employee?.nama || "Pegawai";
+
+  if (!src || imageFailed) {
+    return (
+      <span className="employee-profile-photo" aria-label="Foto profil pegawai">
+        <span>{getProfileInitials(name)}</span>
+      </span>
+    );
+  }
+
+  return (
+    <span className="employee-profile-photo" aria-label="Foto profil pegawai">
+      <Image
+        alt={`Foto ${name}`}
+        className="employee-profile-photo-image"
+        height={80}
+        onError={handleImageError}
+        src={src}
+        unoptimized
+        width={80}
+      />
+    </span>
   );
 }
 
@@ -527,7 +594,10 @@ export default function EmployeeDirectory() {
   }, [isEmployeeFormOpen, isSavingEmployee]);
 
   const employeeRows = useMemo(
-    () => employees.map(toEmployeeRow),
+    () =>
+      employees
+        .map(toEmployeeRow)
+        .sort((a, b) => (a.name || "").localeCompare(b.name || "", "id-ID", { sensitivity: "base" })),
     [employees],
   );
 
@@ -874,7 +944,28 @@ export default function EmployeeDirectory() {
     employee: EmployeeRow,
   ) {
     setIsProfileOpen(true);
-    setSelectedProfile(null);
+    const initialPhoto =
+      employee.profileImage ||
+      getLocalEmployeePhoto({
+        nip: employee.id,
+        nama: employee.name,
+        nama_lengkap: employee.name,
+        id: employee.recordId,
+      });
+
+    // Tampilkan data profil awal segera agar foto dan nama langsung tampil
+    setSelectedProfile({
+      id: employee.recordId,
+      nip: employee.id !== "—" ? employee.id : "",
+      nama: employee.name,
+      nama_lengkap: employee.name,
+      email: employee.email !== "—" ? employee.email : "",
+      jabatan: employee.role !== "—" ? employee.role : "",
+      tim_kerja: employee.department !== "—" ? employee.department : "",
+      status: employee.status !== "—" ? employee.status : "",
+      keterangan: employee.keterangan,
+      profile_image: initialPhoto,
+    });
     setProfileImageError(false);
     setProfileError("");
     setIsProfileLoading(true);
@@ -904,28 +995,15 @@ export default function EmployeeDirectory() {
         employee.recordId,
       );
 
-      // DEBUG: melihat data asli yang diterima frontend
-      console.log(
-        "====================================",
-      );
-      console.log("PROFILE EMPLOYEE:", profile);
-      console.log("NAMA:", profile.nama_lengkap || profile.nama);
-      console.log("NIP:", profile.nip);
-      console.log(
-        "PROFILE IMAGE:",
-        profile.profile_image,
-      );
-      console.log(
-        "====================================",
-      );
+      const resolvedPhoto =
+        profile.profile_image ||
+        getLocalEmployeePhoto(profile) ||
+        initialPhoto;
 
-      setSelectedProfile(profile);
-
-      if (!profile.profile_image) {
-        console.warn(
-          "Pegawai ini belum mempunyai profile_image.",
-        );
-      }
+      setSelectedProfile({
+        ...profile,
+        profile_image: resolvedPhoto,
+      });
     } catch (fetchError) {
       console.error(
         "GAGAL MENGAMBIL PROFILE:",
@@ -1250,6 +1328,7 @@ export default function EmployeeDirectory() {
                     <div className="employees-person">
                       <EmployeeListAvatar
                         key={`${employee.key}-${employee.profileImage ?? ""}`}
+                        employee={employee}
                         imageUrl={employee.profileImage}
                         initials={employee.initials}
                         name={employee.name}
@@ -1523,53 +1602,7 @@ export default function EmployeeDirectory() {
           >
             <header className="employee-profile-header">
               <div className="employee-profile-identity">
-                <span
-                  className="employee-profile-photo"
-                  aria-label="Foto profil pegawai"
-                >
-                  {selectedProfile?.profile_image &&
-                  !profileImageError ? (
-                    <Image
-                      alt={`Foto ${
-                        selectedProfile.nama_lengkap ||
-                        selectedProfile.nama ||
-                        "pegawai"
-                      }`}
-                      className="employee-profile-photo-image"
-                      height={80}
-                      onError={(event) => {
-                        console.error(
-                          "GAGAL MEMUAT FOTO:",
-                          selectedProfile.profile_image,
-                        );
-
-                        setProfileImageError(true);
-
-                        console.error(
-                          "IMAGE ERROR ELEMENT:",
-                          event.currentTarget,
-                        );
-                      }}
-                      onLoad={() => {
-                        console.log(
-                          "FOTO BERHASIL DIMUAT:",
-                          selectedProfile.profile_image,
-                        );
-                      }}
-                      src={selectedProfile.profile_image}
-                      unoptimized
-                      width={80}
-                    />
-                  ) : (
-                    <span>
-                      {getProfileInitials(
-                        selectedProfile?.nama_lengkap ||
-                          selectedProfile?.nama ||
-                          "?",
-                      )}
-                    </span>
-                  )}
-                </span>
+                <EmployeeProfileAvatar employee={selectedProfile} />
 
                 <div>
                   <p className="eyebrow">
@@ -1612,36 +1645,6 @@ export default function EmployeeDirectory() {
                       )}
                     </p>
                   )}
-
-                  {/* Informasi debug sementara */}
-                  {selectedProfile &&
-                    !selectedProfile.profile_image && (
-                      <small
-                        style={{
-                          display: "block",
-                          marginTop: "6px",
-                          color: "#b42318",
-                        }}
-                      >
-                        Foto belum tersedia
-                        pada data API.
-                      </small>
-                    )}
-
-                  {selectedProfile?.profile_image &&
-                    profileImageError && (
-                      <small
-                        style={{
-                          display: "block",
-                          marginTop: "6px",
-                          color: "#b42318",
-                        }}
-                      >
-                        URL foto tersedia,
-                        tetapi gambar gagal
-                        dimuat.
-                      </small>
-                    )}
                 </div>
               </div>
 
@@ -1656,12 +1659,6 @@ export default function EmployeeDirectory() {
                 <X size={19} />
               </button>
             </header>
-
-            {isProfileLoading && (
-              <p className="employee-profile-message">
-                Mengambil profil dari backend...
-              </p>
-            )}
 
             {profileError && (
               <p
