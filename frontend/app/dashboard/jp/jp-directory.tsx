@@ -542,9 +542,7 @@ export default function JPDirectory() {
             <span className="font-semibold text-slate-800">Jam Belajar (JP)</span>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight flex items-center gap-2.5">
-            <GraduationCap className="text-[#2563EB]" size={28} />
-            <span>Jam Belajar (JP) Pegawai</span>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight "><span>Jam Belajar (JP) Pegawai</span>
           </h1>
 
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
@@ -600,19 +598,6 @@ export default function JPDirectory() {
           </button>
         </div>
       )}
-
-      {/* ── INFO BOX TARGET JP ── */}
-      <div className="p-4 rounded-2xl bg-blue-50/70 border border-blue-200/80 text-blue-900 text-xs sm:text-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-3 shadow-2xs">
-        <div className="flex items-center gap-2.5 font-medium">
-          <Info size={18} className="text-[#2563EB] shrink-0" />
-          <span>
-            <strong>Standar Minimal JP:</strong> PNS = <strong>30 JP/tahun</strong> | PPPK = <strong>24 JP/tahun</strong> | PPPK Paruh Waktu = <em>Tidak Diwajibkan</em>.
-          </span>
-        </div>
-        <div className="text-xs text-blue-700 bg-white/80 px-3 py-1 rounded-lg border border-blue-200 shrink-0">
-          Pegawai Tubel &amp; CLTN otomatis berstatus <strong>0 JP</strong>
-        </div>
-      </div>
 
       {/* ── METRIC STAT CARDS ── */}
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">

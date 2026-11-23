@@ -154,26 +154,43 @@ export default function Sidebar(_props: SidebarProps) {
         className={`h-[82px] flex items-center border-b border-white/15 bg-[#3366CC] transition-all duration-200 shrink-0 ${isCollapsed ? "justify-center px-2" : "justify-start px-4"
           }`}
       >
-        <Link
-          className="flex items-center gap-3 min-w-0 flex-1"
-          href="/dashboard"
-          title="Pusat Pengembangan dan Pelindungan Bahasa dan Sastra"
-        >
-          {/* Round Pusbanglin emblem shown directly on the blue background */}
-          <Image
-            className="w-[48px] h-[48px] shrink-0 object-contain"
-            src="/pusbanglin-logo.png"
-            alt="Logo Pusbanglin"
-            width={48}
-            height={48}
-            priority
-          />
-          {!isCollapsed && (
+        {isCollapsed ? (
+          <button
+            onClick={toggleSidebar}
+            type="button"
+            className="flex items-center justify-center w-full cursor-pointer"
+            title="Buka Menu"
+            aria-label="Buka Menu"
+          >
+            <Image
+              className="w-[48px] h-[48px] shrink-0 object-contain"
+              src="/pusbanglin-logo.png"
+              alt="Logo Pusbanglin"
+              width={48}
+              height={48}
+              priority
+            />
+          </button>
+        ) : (
+          <Link
+            className="flex items-center gap-3 min-w-0 flex-1"
+            href="/dashboard"
+            title="Pusat Pengembangan dan Pelindungan Bahasa dan Sastra"
+          >
+            {/* Round Pusbanglin emblem shown directly on the blue background */}
+            <Image
+              className="w-[48px] h-[48px] shrink-0 object-contain"
+              src="/pusbanglin-logo.png"
+              alt="Logo Pusbanglin"
+              width={48}
+              height={48}
+              priority
+            />
             <span className="text-[15px] font-bold text-white leading-[1.3]">
               Pusat Pengembangan dan Pelindungan Bahasa dan Sastra
             </span>
-          )}
-        </Link>
+          </Link>
+        )}
       </div>
 
       {/* ───────────────── 2. GROUPED MENU ITEMS ───────────────── */}

@@ -92,25 +92,42 @@ export default function UserSidebar(props?: UserSidebarProps) {
             isCollapsed ? "justify-center px-2" : "justify-start px-4"
           }`}
         >
-          <Link
-            className="flex items-center gap-3 min-w-0 flex-1"
-            href="/Homepage/Profile"
-            title="Pusat Pengembangan dan Pelindungan Bahasa dan Sastra"
-          >
-            <Image
-              className="w-[48px] h-[48px] shrink-0 object-contain"
-              src="/pusbanglin-logo.png"
-              alt="Logo Pusbanglin"
-              width={48}
-              height={48}
-              priority
-            />
-            {!isCollapsed && (
+          {isCollapsed ? (
+            <button
+              onClick={toggleSidebar}
+              type="button"
+              className="flex items-center justify-center w-full cursor-pointer"
+              title="Buka Menu"
+              aria-label="Buka Menu"
+            >
+              <Image
+                className="w-[48px] h-[48px] shrink-0 object-contain"
+                src="/pusbanglin-logo.png"
+                alt="Logo Pusbanglin"
+                width={48}
+                height={48}
+                priority
+              />
+            </button>
+          ) : (
+            <Link
+              className="flex items-center gap-3 min-w-0 flex-1"
+              href="/Homepage/Profile"
+              title="Pusat Pengembangan dan Pelindungan Bahasa dan Sastra"
+            >
+              <Image
+                className="w-[48px] h-[48px] shrink-0 object-contain"
+                src="/pusbanglin-logo.png"
+                alt="Logo Pusbanglin"
+                width={48}
+                height={48}
+                priority
+              />
               <span className="text-[15px] font-bold text-white leading-[1.3]">
                 Pusat Pengembangan dan Pelindungan Bahasa dan Sastra
               </span>
-            )}
-          </Link>
+            </Link>
+          )}
         </div>
 
         {/* Navigation */}
