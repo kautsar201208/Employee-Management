@@ -591,6 +591,10 @@ export type OutsourcingEmployee = {
   nama_lengkap: string;
   jabatan: string;
   satuan_kerja: string;
+  nik?: string | null;
+  tempat_tanggal_lahir?: string | null;
+  jenis_kelamin?: string | null;
+  alamat?: string | null;
   created_at?: string;
   updated_at?: string;
 };
@@ -600,6 +604,10 @@ export type OutsourcingEmployeeInput = {
   nama_lengkap: string;
   jabatan: string;
   satuan_kerja?: string;
+  nik?: string | null;
+  tempat_tanggal_lahir?: string | null;
+  jenis_kelamin?: string | null;
+  alamat?: string | null;
 };
 
 export async function getOutsourcingEmployees(accessToken: string): Promise<OutsourcingEmployee[]> {
