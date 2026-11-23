@@ -615,8 +615,8 @@ export async function getOutsourcingEmployees(accessToken: string): Promise<Outs
   if (!json?.success) {
     throw new Error(json?.message || "Gagal mengambil data pegawai alih daya.");
   }
-  const list = Array.isArray(json.data) ? json.data : [];
-  return list.sort((a, b) =>
+  const list: OutsourcingEmployee[] = Array.isArray(json.data) ? json.data : [];
+  return list.sort((a: OutsourcingEmployee, b: OutsourcingEmployee) =>
     (a.nama_lengkap || "").localeCompare(b.nama_lengkap || "", "id-ID", { sensitivity: "base" })
   );
 }

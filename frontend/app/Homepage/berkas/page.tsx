@@ -42,6 +42,7 @@ import {
   Bell,
   ExternalLink,
   Loader2,
+  HardDrive,
 } from "lucide-react";
 
 interface UploadedDocument {
@@ -420,46 +421,84 @@ export default function UnggahKelolaBerkasPage() {
           </AnimatePresence>
 
           {/* Top 4 Summary Cards */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="bg-white p-4.5 rounded-2xl border border-[#E2E8F0]/80 shadow-xs flex flex-col justify-between">
-              <span className="text-xs font-medium text-[#535F71]">Total Berkas Tersimpan</span>
-              <div className="flex items-baseline justify-between mt-1">
-                <span className="text-2xl font-bold text-[#121C2A]">{documents.length}</span>
-                <span className="text-[11px] font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md">Berkas</span>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            {/* 1. Total Berkas */}
+            <div className="rounded-2xl border p-4 shadow-2xs flex flex-col justify-between transition-all bg-[#2563EB] text-white border-[#2563EB] shadow-md ring-2 ring-blue-500/25">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-blue-100">
+                  Total Berkas
+                </span>
+                <span className="w-8 h-8 rounded-full flex items-center justify-center transition-colors bg-white/20 text-white">
+                  <FileText size={16} />
+                </span>
               </div>
-              <span className="text-[10px] text-slate-400 mt-2">Seluruh dokumen arsip</span>
+              <div className="mt-2">
+                <div className="text-2xl font-extrabold tracking-tight text-white">
+                  {documents.length}
+                </div>
+                <p className="text-[11px] mt-0.5 text-blue-100">
+                  Seluruh dokumen tersimpan
+                </p>
+              </div>
             </div>
 
-            <div className="bg-white p-4.5 rounded-2xl border border-[#E2E8F0]/80 shadow-xs flex flex-col justify-between">
-              <span className="text-xs font-medium text-[#535F71]">Terverifikasi Resmi</span>
-              <div className="flex items-baseline justify-between mt-1">
-                <span className="text-2xl font-bold text-emerald-600">
+            {/* 2. Terverifikasi */}
+            <div className="rounded-2xl border p-4 shadow-2xs flex flex-col justify-between transition-all bg-white text-slate-800 border-slate-200/80 hover:border-slate-300 hover:shadow-xs">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  Terverifikasi
+                </span>
+                <span className="w-8 h-8 rounded-full flex items-center justify-center transition-colors bg-slate-100 text-slate-600">
+                  <CheckCircle2 size={16} />
+                </span>
+              </div>
+              <div className="mt-2">
+                <div className="text-2xl font-extrabold tracking-tight text-[#0F172A]">
                   {documents.filter((d) => d.status === "verified").length}
-                </span>
-                <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">Sah</span>
+                </div>
+                <p className="text-[11px] mt-0.5 text-slate-400">
+                  Tervalidasi BKN &amp; BSrE
+                </p>
               </div>
-              <span className="text-[10px] text-slate-400 mt-2">Tervalidasi BKN &amp; BSrE</span>
             </div>
 
-            <div className="bg-white p-4.5 rounded-2xl border border-[#E2E8F0]/80 shadow-xs flex flex-col justify-between">
-              <span className="text-xs font-medium text-[#535F71]">Menunggu Verifikasi</span>
-              <div className="flex items-baseline justify-between mt-1">
-                <span className="text-2xl font-bold text-amber-600">
+            {/* 3. Menunggu Verifikasi */}
+            <div className="rounded-2xl border p-4 shadow-2xs flex flex-col justify-between transition-all bg-white text-slate-800 border-slate-200/80 hover:border-slate-300 hover:shadow-xs">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  Menunggu Tinjauan
+                </span>
+                <span className="w-8 h-8 rounded-full flex items-center justify-center transition-colors bg-slate-100 text-slate-600">
+                  <Clock size={16} />
+                </span>
+              </div>
+              <div className="mt-2">
+                <div className="text-2xl font-extrabold tracking-tight text-[#0F172A]">
                   {documents.filter((d) => d.status === "pending").length}
-                </span>
-                <span className="text-[11px] font-semibold text-amber-700 bg-amber-50 px-2 py-0.5 rounded-md">Proses</span>
+                </div>
+                <p className="text-[11px] mt-0.5 text-slate-400">
+                  Dalam proses tim SDM
+                </p>
               </div>
-              <span className="text-[10px] text-slate-400 mt-2">Dalam tinjauan tim SDM</span>
             </div>
 
-            <div className="bg-white p-4.5 rounded-2xl border border-[#E2E8F0]/80 shadow-xs flex flex-col justify-between">
-              <span className="text-xs font-medium text-[#535F71]">Kapasitas Penyimpanan</span>
-              <div className="flex items-baseline justify-between mt-1">
-                <span className="text-2xl font-bold text-[#094CB2]">{totalMB} MB</span>
-                <span className="text-[11px] font-semibold text-slate-500">/ 100 MB</span>
+            {/* 4. Kapasitas Penyimpanan */}
+            <div className="rounded-2xl border p-4 shadow-2xs flex flex-col justify-between transition-all bg-white text-slate-800 border-slate-200/80 hover:border-slate-300 hover:shadow-xs">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  Penyimpanan
+                </span>
+                <span className="w-8 h-8 rounded-full flex items-center justify-center transition-colors bg-slate-100 text-slate-600">
+                  <HardDrive size={16} />
+                </span>
               </div>
-              <div className="w-full bg-slate-100 rounded-full h-1.5 mt-2 overflow-hidden">
-                <div className="bg-[#094CB2] h-full rounded-full transition-all duration-500" style={{ width: `${storagePct}%` }} />
+              <div className="mt-2">
+                <div className="text-2xl font-extrabold tracking-tight text-[#0F172A]">
+                  {totalMB} <span className="text-xs font-semibold text-slate-400">/ 100 MB</span>
+                </div>
+                <div className="w-full bg-slate-100 rounded-full h-1 mt-1.5 overflow-hidden">
+                  <div className="bg-[#2563EB] h-full rounded-full transition-all duration-500" style={{ width: `${storagePct}%` }} />
+                </div>
               </div>
             </div>
           </div>

@@ -14,6 +14,10 @@ import {
   Search,
   Trash2,
   X,
+  UserX,
+  Clock,
+  AlertCircle,
+  Timer,
 } from "lucide-react";
 import {
   ACCESS_TOKEN_KEY,
@@ -412,57 +416,100 @@ export default function AttendanceDirectory() {
       )}
 
       <section className="attendance-directory">
-      <div className="employees-summary-grid attendance-summary-grid">
-        <article className="employees-summary-card">
-          <div>
-            <span>Total Alpha</span>
-            <strong>
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-4" aria-label="Statistik ringkasan kehadiran">
+        {/* TOTAL ALPHA */}
+        <article className="rounded-2xl border p-4 shadow-2xs flex flex-col justify-between transition-all bg-[#2563EB] text-white border-[#2563EB] shadow-md ring-2 ring-blue-500/25">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-blue-100">
+              Total Alpha
+            </span>
+            <span className="w-8 h-8 rounded-full flex items-center justify-center transition-colors bg-white/20 text-white">
+              <UserX size={16} />
+            </span>
+          </div>
+          <div className="mt-2">
+            <div className="text-2xl font-extrabold tracking-tight text-white">
               {isLoading ? (
-                <Skeleton className="h-6 w-14 inline-block my-0.5" />
+                <Skeleton className="h-7 w-12 bg-white/30" />
               ) : (
-                integerFormatter.format(totals.alpha)
+                `${integerFormatter.format(totals.alpha)} hari`
               )}
-            </strong>
-            <small>hari</small>
+            </div>
+            <p className="text-[11px] mt-0.5 text-blue-100">
+              Total hari tanpa keterangan
+            </p>
           </div>
         </article>
-        <article className="employees-summary-card">
-          <div>
-            <span>Lupa Absen</span>
-            <strong>
+
+        {/* LUPA ABSEN */}
+        <article className="rounded-2xl border p-4 shadow-2xs flex flex-col justify-between transition-all bg-white text-slate-800 border-slate-200/80 hover:border-slate-300 hover:shadow-xs">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              Lupa Absen
+            </span>
+            <span className="w-8 h-8 rounded-full flex items-center justify-center transition-colors bg-slate-100 text-slate-600">
+              <Clock size={16} />
+            </span>
+          </div>
+          <div className="mt-2">
+            <div className="text-2xl font-extrabold tracking-tight text-[#0F172A]">
               {isLoading ? (
-                <Skeleton className="h-6 w-14 inline-block my-0.5" />
+                <Skeleton className="h-7 w-12" />
               ) : (
-                formatDays(forgotAttendanceDays)
+                `${formatDays(forgotAttendanceDays)} hari`
               )}
-            </strong>
-            <small>hari ekuivalen</small>
+            </div>
+            <p className="text-[11px] mt-0.5 text-slate-400">
+              Hari ekuivalen konversi
+            </p>
           </div>
         </article>
-        <article className="employees-summary-card">
-          <div>
-            <span>Total Ekuivalen Alpha</span>
-            <strong>
+
+        {/* TOTAL EKUIVALEN ALPHA */}
+        <article className="rounded-2xl border p-4 shadow-2xs flex flex-col justify-between transition-all bg-white text-slate-800 border-slate-200/80 hover:border-slate-300 hover:shadow-xs">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              Total Ekuivalen Alpha
+            </span>
+            <span className="w-8 h-8 rounded-full flex items-center justify-center transition-colors bg-slate-100 text-slate-600">
+              <AlertCircle size={16} />
+            </span>
+          </div>
+          <div className="mt-2">
+            <div className="text-2xl font-extrabold tracking-tight text-[#0F172A]">
               {isLoading ? (
-                <Skeleton className="h-6 w-14 inline-block my-0.5" />
+                <Skeleton className="h-7 w-12" />
               ) : (
-                formatDays(totalAlphaEquivalentDays)
+                `${formatDays(totalAlphaEquivalentDays)} hari`
               )}
-            </strong>
-            <small>Alpha + lupa absen</small>
+            </div>
+            <p className="text-[11px] mt-0.5 text-slate-400">
+              Alpha murni + lupa absen
+            </p>
           </div>
         </article>
-        <article className="employees-summary-card">
-          <div>
-            <span>Terlambat / Pulang Awal</span>
-            <strong>
+
+        {/* TERLAMBAT / PULANG AWAL */}
+        <article className="rounded-2xl border p-4 shadow-2xs flex flex-col justify-between transition-all bg-white text-slate-800 border-slate-200/80 hover:border-slate-300 hover:shadow-xs">
+          <div className="flex items-center justify-between">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+              Terlambat / Pulang Cepat
+            </span>
+            <span className="w-8 h-8 rounded-full flex items-center justify-center transition-colors bg-slate-100 text-slate-600">
+              <Timer size={16} />
+            </span>
+          </div>
+          <div className="mt-2">
+            <div className="text-2xl font-extrabold tracking-tight text-[#0F172A]">
               {isLoading ? (
-                <Skeleton className="h-6 w-14 inline-block my-0.5" />
+                <Skeleton className="h-7 w-12" />
               ) : (
-                integerFormatter.format(totals.late + totals.early)
+                `${integerFormatter.format(totals.late + totals.early)} mnt`
               )}
-            </strong>
-            <small>menit</small>
+            </div>
+            <p className="text-[11px] mt-0.5 text-slate-400">
+              Total akumulasi potongan waktu
+            </p>
           </div>
         </article>
       </div>

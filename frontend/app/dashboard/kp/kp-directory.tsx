@@ -477,67 +477,219 @@ export default function KPDirectory() {
         )}
       </AnimatePresence>
 
-      {/* Ringkasan Statistik (4 Cards Responsif: 4 kolom di layar lebar, 2 di tablet, 1 di mobile) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-3.5">
+      {/* Ringkasan Statistik (4 Cards Responsif) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {/* Card 1: Total Pegawai */}
-        <div className="bg-white rounded-2xl border border-slate-200/80 p-3.5 sm:p-4 shadow-2xs space-y-1.5 hover:border-slate-300 transition-colors min-w-0">
-          <div className="flex items-center justify-between text-slate-500">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 truncate">Total Pegawai</span>
-            <span className="p-1.5 rounded-lg bg-slate-100 text-slate-600 shrink-0">
-              <Users size={15} />
+        <button
+          type="button"
+          onClick={() => {
+            setStatusFilter("all");
+            setCurrentPage(1);
+          }}
+          className={`text-left rounded-2xl border p-4 shadow-2xs flex flex-col justify-between transition-all cursor-pointer ${
+            statusFilter === "all"
+              ? "bg-[#2563EB] text-white border-[#2563EB] shadow-md ring-2 ring-blue-500/25"
+              : "bg-white text-slate-800 border-slate-200/80 hover:border-slate-300 hover:shadow-xs"
+          }`}
+        >
+          <div className="flex items-center justify-between">
+            <span
+              className={`text-[11px] font-bold uppercase tracking-wider ${
+                statusFilter === "all" ? "text-blue-100" : "text-slate-500"
+              }`}
+            >
+              Total Pegawai
+            </span>
+            <span
+              className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
+                statusFilter === "all"
+                  ? "bg-white/20 text-white"
+                  : "bg-slate-100 text-slate-600"
+              }`}
+            >
+              <Users size={16} />
             </span>
           </div>
-          <div className="text-xl sm:text-2xl font-bold text-slate-900">{isLoading ? <Skeleton className="h-7 w-12 my-0.5 inline-block" /> : stats.total}</div>
-          <p className="text-[11px] text-slate-500 truncate">
-            <span className="font-semibold text-slate-700">{stats.pelaksanaTotal}</span> Pelaksana &bull;{" "}
-            <span className="font-semibold text-slate-700">{stats.nonPelaksanaTotal}</span> Non-Pelaksana
-          </p>
-        </div>
+          <div className="mt-2">
+            <div
+              className={`text-2xl font-extrabold tracking-tight ${
+                statusFilter === "all" ? "text-white" : "text-[#0F172A]"
+              }`}
+            >
+              {isLoading ? (
+                <Skeleton className={`h-7 w-12 ${statusFilter === "all" ? "bg-white/30" : ""}`} />
+              ) : (
+                stats.total
+              )}
+            </div>
+            <p
+              className={`text-[11px] mt-0.5 truncate ${
+                statusFilter === "all" ? "text-blue-100" : "text-slate-400"
+              }`}
+            >
+              {stats.pelaksanaTotal} Pelaksana &bull; {stats.nonPelaksanaTotal} Non-Pelaksana
+            </p>
+          </div>
+        </button>
 
         {/* Card 2: Pelaksana Sudah Waktunya */}
-        <div className="bg-white rounded-2xl border border-slate-200/80 p-3.5 sm:p-4 shadow-2xs space-y-1.5 hover:border-slate-300 transition-colors min-w-0">
-          <div className="flex items-center justify-between text-slate-500">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 truncate">Pelaksana: Waktunya KP</span>
-            <span className="p-1.5 rounded-lg bg-slate-100 text-rose-600 shrink-0">
-              <ShieldAlert size={15} />
+        <button
+          type="button"
+          onClick={() => {
+            setStatusFilter(statusFilter === "sudah_waktunya" ? "all" : "sudah_waktunya");
+            setCurrentPage(1);
+          }}
+          className={`text-left rounded-2xl border p-4 shadow-2xs flex flex-col justify-between transition-all cursor-pointer ${
+            statusFilter === "sudah_waktunya"
+              ? "bg-[#2563EB] text-white border-[#2563EB] shadow-md ring-2 ring-blue-500/25"
+              : "bg-white text-slate-800 border-slate-200/80 hover:border-slate-300 hover:shadow-xs"
+          }`}
+        >
+          <div className="flex items-center justify-between">
+            <span
+              className={`text-[11px] font-bold uppercase tracking-wider ${
+                statusFilter === "sudah_waktunya" ? "text-blue-100" : "text-slate-500"
+              }`}
+            >
+              Waktunya KP
+            </span>
+            <span
+              className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
+                statusFilter === "sudah_waktunya"
+                  ? "bg-white/20 text-white"
+                  : "bg-slate-100 text-slate-600"
+              }`}
+            >
+              <ShieldAlert size={16} />
             </span>
           </div>
-          <div className="text-xl sm:text-2xl font-bold text-slate-900">{isLoading ? <Skeleton className="h-7 w-12 my-0.5 inline-block" /> : stats.pelaksanaSudahWaktunya}</div>
-          <p className="text-[11px] text-slate-500 flex items-center truncate">
-            <span className="inline-block w-1.5 h-1.5 rounded-full bg-rose-500 mr-1.5 shrink-0" />
-            Masa kerja ≥ 4 thn (Siap proses)
-          </p>
-        </div>
+          <div className="mt-2">
+            <div
+              className={`text-2xl font-extrabold tracking-tight ${
+                statusFilter === "sudah_waktunya" ? "text-white" : "text-[#0F172A]"
+              }`}
+            >
+              {isLoading ? (
+                <Skeleton className={`h-7 w-12 ${statusFilter === "sudah_waktunya" ? "bg-white/30" : ""}`} />
+              ) : (
+                stats.pelaksanaSudahWaktunya
+              )}
+            </div>
+            <p
+              className={`text-[11px] mt-0.5 ${
+                statusFilter === "sudah_waktunya" ? "text-blue-100" : "text-slate-400"
+              }`}
+            >
+              Masa kerja &ge; 4 thn (Siap proses)
+            </p>
+          </div>
+        </button>
 
         {/* Card 3: Pelaksana Segera */}
-        <div className="bg-white rounded-2xl border border-slate-200/80 p-3.5 sm:p-4 shadow-2xs space-y-1.5 hover:border-slate-300 transition-colors min-w-0">
-          <div className="flex items-center justify-between text-slate-500">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 truncate">Pelaksana: Segera</span>
-            <span className="p-1.5 rounded-lg bg-slate-100 text-amber-600 shrink-0">
-              <Clock size={15} />
+        <button
+          type="button"
+          onClick={() => {
+            setStatusFilter(statusFilter === "segera" ? "all" : "segera");
+            setCurrentPage(1);
+          }}
+          className={`text-left rounded-2xl border p-4 shadow-2xs flex flex-col justify-between transition-all cursor-pointer ${
+            statusFilter === "segera"
+              ? "bg-[#2563EB] text-white border-[#2563EB] shadow-md ring-2 ring-blue-500/25"
+              : "bg-white text-slate-800 border-slate-200/80 hover:border-slate-300 hover:shadow-xs"
+          }`}
+        >
+          <div className="flex items-center justify-between">
+            <span
+              className={`text-[11px] font-bold uppercase tracking-wider ${
+                statusFilter === "segera" ? "text-blue-100" : "text-slate-500"
+              }`}
+            >
+              Segera (&lt; 6 Bln)
+            </span>
+            <span
+              className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
+                statusFilter === "segera"
+                  ? "bg-white/20 text-white"
+                  : "bg-slate-100 text-slate-600"
+              }`}
+            >
+              <Clock size={16} />
             </span>
           </div>
-          <div className="text-xl sm:text-2xl font-bold text-slate-900">{isLoading ? <Skeleton className="h-7 w-12 my-0.5 inline-block" /> : stats.pelaksanaSegera}</div>
-          <p className="text-[11px] text-slate-500 flex items-center truncate">
-            <span className="inline-block w-1.5 h-1.5 rounded-full bg-amber-500 mr-1.5 shrink-0" />
-            Jatuh tempo &lt; 6 bln ke depan
-          </p>
-        </div>
+          <div className="mt-2">
+            <div
+              className={`text-2xl font-extrabold tracking-tight ${
+                statusFilter === "segera" ? "text-white" : "text-[#0F172A]"
+              }`}
+            >
+              {isLoading ? (
+                <Skeleton className={`h-7 w-12 ${statusFilter === "segera" ? "bg-white/30" : ""}`} />
+              ) : (
+                stats.pelaksanaSegera
+              )}
+            </div>
+            <p
+              className={`text-[11px] mt-0.5 ${
+                statusFilter === "segera" ? "text-blue-100" : "text-slate-400"
+              }`}
+            >
+              Jatuh tempo &lt; 6 bln ke depan
+            </p>
+          </div>
+        </button>
 
         {/* Card 4: Point Terpenuhi */}
-        <div className="bg-white rounded-2xl border border-slate-200/80 p-3.5 sm:p-4 shadow-2xs space-y-1.5 hover:border-slate-300 transition-colors min-w-0">
-          <div className="flex items-center justify-between text-slate-500">
-            <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 truncate">Point Terpenuhi</span>
-            <span className="p-1.5 rounded-lg bg-slate-100 text-emerald-600 shrink-0">
-              <Award size={15} />
+        <button
+          type="button"
+          onClick={() => {
+            setStatusFilter(statusFilter === "terpenuhi" ? "all" : "terpenuhi");
+            setCurrentPage(1);
+          }}
+          className={`text-left rounded-2xl border p-4 shadow-2xs flex flex-col justify-between transition-all cursor-pointer ${
+            statusFilter === "terpenuhi"
+              ? "bg-[#2563EB] text-white border-[#2563EB] shadow-md ring-2 ring-blue-500/25"
+              : "bg-white text-slate-800 border-slate-200/80 hover:border-slate-300 hover:shadow-xs"
+          }`}
+        >
+          <div className="flex items-center justify-between">
+            <span
+              className={`text-[11px] font-bold uppercase tracking-wider ${
+                statusFilter === "terpenuhi" ? "text-blue-100" : "text-slate-500"
+              }`}
+            >
+              Point Terpenuhi
+            </span>
+            <span
+              className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
+                statusFilter === "terpenuhi"
+                  ? "bg-white/20 text-white"
+                  : "bg-slate-100 text-slate-600"
+              }`}
+            >
+              <Award size={16} />
             </span>
           </div>
-          <div className="text-xl sm:text-2xl font-bold text-slate-900">{isLoading ? <Skeleton className="h-7 w-12 my-0.5 inline-block" /> : stats.pointTerpenuhi}</div>
-          <p className="text-[11px] text-slate-500 flex items-center truncate">
-            <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1.5 shrink-0" />
-            Point cukup (Siap KP) &bull; {stats.pointKurang} Belum Cukup
-          </p>
-        </div>
+          <div className="mt-2">
+            <div
+              className={`text-2xl font-extrabold tracking-tight ${
+                statusFilter === "terpenuhi" ? "text-white" : "text-[#0F172A]"
+              }`}
+            >
+              {isLoading ? (
+                <Skeleton className={`h-7 w-12 ${statusFilter === "terpenuhi" ? "bg-white/30" : ""}`} />
+              ) : (
+                stats.pointTerpenuhi
+              )}
+            </div>
+            <p
+              className={`text-[11px] mt-0.5 ${
+                statusFilter === "terpenuhi" ? "text-blue-100" : "text-slate-400"
+              }`}
+            >
+              Siap diajukan &bull; {stats.pointKurang} belum cukup
+            </p>
+          </div>
+        </button>
       </div>
 
       {/* Toolbar & Filter */}

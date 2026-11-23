@@ -459,109 +459,270 @@ export default function PensionDirectory() {
         aria-label="Ringkasan data pensiun"
       >
         {/* TOTAL PEGAWAI */}
-        <motion.article
-          className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs flex flex-col justify-between hover:border-slate-300 transition-colors"
-          variants={cardVariants}
+        <button
+          type="button"
+          onClick={() => {
+            setStatusFilter("all");
+            setBupFilter("all");
+            setCurrentPage(1);
+          }}
+          className={`text-left rounded-2xl border p-4 shadow-2xs flex flex-col justify-between transition-all cursor-pointer ${
+            statusFilter === "all" && bupFilter === "all"
+              ? "bg-[#2563EB] text-white border-[#2563EB] shadow-md ring-2 ring-blue-500/25"
+              : "bg-white text-slate-800 border-slate-200/80 hover:border-slate-300 hover:shadow-xs"
+          }`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+            <span
+              className={`text-[11px] font-bold uppercase tracking-wider ${
+                statusFilter === "all" && bupFilter === "all" ? "text-blue-100" : "text-slate-500"
+              }`}
+            >
               Total ASN
             </span>
-            <span className="w-8 h-8 rounded-full flex items-center justify-center bg-slate-100 text-slate-600">
+            <span
+              className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
+                statusFilter === "all" && bupFilter === "all"
+                  ? "bg-white/20 text-white"
+                  : "bg-slate-100 text-slate-600"
+              }`}
+            >
               <Users size={16} />
             </span>
           </div>
           <div className="mt-2">
-            <div className="text-2xl font-extrabold text-[#0F172A] tracking-tight">
-              {isLoading ? <Skeleton className="h-7 w-12" /> : metrics.total}
+            <div
+              className={`text-2xl font-extrabold tracking-tight ${
+                statusFilter === "all" && bupFilter === "all" ? "text-white" : "text-[#0F172A]"
+              }`}
+            >
+              {isLoading ? (
+                <Skeleton className={`h-7 w-12 ${statusFilter === "all" && bupFilter === "all" ? "bg-white/30" : ""}`} />
+              ) : (
+                metrics.total
+              )}
             </div>
-            <p className="text-[11px] text-slate-400 mt-0.5">Pegawai terpantau</p>
+            <p
+              className={`text-[11px] mt-0.5 ${
+                statusFilter === "all" && bupFilter === "all" ? "text-blue-100" : "text-slate-400"
+              }`}
+            >
+              Pegawai terpantau
+            </p>
           </div>
-        </motion.article>
+        </button>
 
         {/* BUP 58 TAHUN */}
-        <motion.article
-          className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs flex flex-col justify-between hover:border-slate-300 transition-colors"
-          variants={cardVariants}
+        <button
+          type="button"
+          onClick={() => {
+            setBupFilter(bupFilter === "58" ? "all" : "58");
+            setCurrentPage(1);
+          }}
+          className={`text-left rounded-2xl border p-4 shadow-2xs flex flex-col justify-between transition-all cursor-pointer ${
+            bupFilter === "58"
+              ? "bg-[#2563EB] text-white border-[#2563EB] shadow-md ring-2 ring-blue-500/25"
+              : "bg-white text-slate-800 border-slate-200/80 hover:border-slate-300 hover:shadow-xs"
+          }`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+            <span
+              className={`text-[11px] font-bold uppercase tracking-wider ${
+                bupFilter === "58" ? "text-blue-100" : "text-slate-500"
+              }`}
+            >
               BUP 58 Thn
             </span>
-            <span className="w-8 h-8 rounded-full flex items-center justify-center bg-slate-100 text-slate-600">
+            <span
+              className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
+                bupFilter === "58"
+                  ? "bg-white/20 text-white"
+                  : "bg-slate-100 text-slate-600"
+              }`}
+            >
               <Award size={16} />
             </span>
           </div>
           <div className="mt-2">
-            <div className="text-2xl font-extrabold text-[#0F172A] tracking-tight">
-              {isLoading ? <Skeleton className="h-7 w-12" /> : metrics.bup58Count}
+            <div
+              className={`text-2xl font-extrabold tracking-tight ${
+                bupFilter === "58" ? "text-white" : "text-[#0F172A]"
+              }`}
+            >
+              {isLoading ? (
+                <Skeleton className={`h-7 w-12 ${bupFilter === "58" ? "bg-white/30" : ""}`} />
+              ) : (
+                metrics.bup58Count
+              )}
             </div>
-            <p className="text-[11px] text-slate-400 mt-0.5">Pertama, Muda, Pelaksana</p>
+            <p
+              className={`text-[11px] mt-0.5 ${
+                bupFilter === "58" ? "text-blue-100" : "text-slate-400"
+              }`}
+            >
+              Pertama, Muda, Pelaksana
+            </p>
           </div>
-        </motion.article>
+        </button>
 
         {/* BUP 60 TAHUN */}
-        <motion.article
-          className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs flex flex-col justify-between hover:border-slate-300 transition-colors"
-          variants={cardVariants}
+        <button
+          type="button"
+          onClick={() => {
+            setBupFilter(bupFilter === "60" ? "all" : "60");
+            setCurrentPage(1);
+          }}
+          className={`text-left rounded-2xl border p-4 shadow-2xs flex flex-col justify-between transition-all cursor-pointer ${
+            bupFilter === "60"
+              ? "bg-[#2563EB] text-white border-[#2563EB] shadow-md ring-2 ring-blue-500/25"
+              : "bg-white text-slate-800 border-slate-200/80 hover:border-slate-300 hover:shadow-xs"
+          }`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+            <span
+              className={`text-[11px] font-bold uppercase tracking-wider ${
+                bupFilter === "60" ? "text-blue-100" : "text-slate-500"
+              }`}
+            >
               BUP 60 Thn
             </span>
-            <span className="w-8 h-8 rounded-full flex items-center justify-center bg-slate-100 text-slate-600">
+            <span
+              className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
+                bupFilter === "60"
+                  ? "bg-white/20 text-white"
+                  : "bg-slate-100 text-slate-600"
+              }`}
+            >
               <ShieldAlert size={16} />
             </span>
           </div>
           <div className="mt-2">
-            <div className="text-2xl font-extrabold text-[#0F172A] tracking-tight">
-              {isLoading ? <Skeleton className="h-7 w-12" /> : metrics.bup60Count}
+            <div
+              className={`text-2xl font-extrabold tracking-tight ${
+                bupFilter === "60" ? "text-white" : "text-[#0F172A]"
+              }`}
+            >
+              {isLoading ? (
+                <Skeleton className={`h-7 w-12 ${bupFilter === "60" ? "bg-white/30" : ""}`} />
+              ) : (
+                metrics.bup60Count
+              )}
             </div>
-            <p className="text-[11px] text-slate-400 mt-0.5">Madya, Utama, Pimpinan</p>
+            <p
+              className={`text-[11px] mt-0.5 ${
+                bupFilter === "60" ? "text-blue-100" : "text-slate-400"
+              }`}
+            >
+              Madya, Utama, Pimpinan
+            </p>
           </div>
-        </motion.article>
+        </button>
 
         {/* SEGERA PENSIUN (< 1 TAHUN) */}
-        <motion.article
-          className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs flex flex-col justify-between hover:border-slate-300 transition-colors"
-          variants={cardVariants}
+        <button
+          type="button"
+          onClick={() => {
+            setStatusFilter(statusFilter === "kritis" ? "all" : "kritis");
+            setCurrentPage(1);
+          }}
+          className={`text-left rounded-2xl border p-4 shadow-2xs flex flex-col justify-between transition-all cursor-pointer ${
+            statusFilter === "kritis"
+              ? "bg-[#2563EB] text-white border-[#2563EB] shadow-md ring-2 ring-blue-500/25"
+              : "bg-white text-slate-800 border-slate-200/80 hover:border-slate-300 hover:shadow-xs"
+          }`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+            <span
+              className={`text-[11px] font-bold uppercase tracking-wider ${
+                statusFilter === "kritis" ? "text-blue-100" : "text-slate-500"
+              }`}
+            >
               &lt; 1 Thn Lagi
             </span>
-            <span className="w-8 h-8 rounded-full flex items-center justify-center bg-slate-100 text-slate-600">
+            <span
+              className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
+                statusFilter === "kritis"
+                  ? "bg-white/20 text-white"
+                  : "bg-slate-100 text-slate-600"
+              }`}
+            >
               <AlertTriangle size={16} />
             </span>
           </div>
           <div className="mt-2">
-            <div className="text-2xl font-extrabold text-[#0F172A] tracking-tight">
-              {isLoading ? <Skeleton className="h-7 w-12" /> : metrics.kritisCount}
+            <div
+              className={`text-2xl font-extrabold tracking-tight ${
+                statusFilter === "kritis" ? "text-white" : "text-[#0F172A]"
+              }`}
+            >
+              {isLoading ? (
+                <Skeleton className={`h-7 w-12 ${statusFilter === "kritis" ? "bg-white/30" : ""}`} />
+              ) : (
+                metrics.kritisCount
+              )}
             </div>
-            <p className="text-[11px] text-slate-400 mt-0.5">Perlu tindak lanjut HR</p>
+            <p
+              className={`text-[11px] mt-0.5 ${
+                statusFilter === "kritis" ? "text-blue-100" : "text-slate-400"
+              }`}
+            >
+              Perlu tindak lanjut HR
+            </p>
           </div>
-        </motion.article>
+        </button>
 
         {/* 1-5 TAHUN PERSIAPAN */}
-        <motion.article
-          className="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-2xs flex flex-col justify-between hover:border-slate-300 transition-colors col-span-2 lg:col-span-1"
-          variants={cardVariants}
+        <button
+          type="button"
+          onClick={() => {
+            setStatusFilter(statusFilter === "waspada" ? "all" : "waspada");
+            setCurrentPage(1);
+          }}
+          className={`col-span-2 lg:col-span-1 text-left rounded-2xl border p-4 shadow-2xs flex flex-col justify-between transition-all cursor-pointer ${
+            statusFilter === "waspada"
+              ? "bg-[#2563EB] text-white border-[#2563EB] shadow-md ring-2 ring-blue-500/25"
+              : "bg-white text-slate-800 border-slate-200/80 hover:border-slate-300 hover:shadow-xs"
+          }`}
         >
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+            <span
+              className={`text-[11px] font-bold uppercase tracking-wider ${
+                statusFilter === "waspada" ? "text-blue-100" : "text-slate-500"
+              }`}
+            >
               1 - 5 Thn
             </span>
-            <span className="w-8 h-8 rounded-full flex items-center justify-center bg-slate-100 text-slate-600">
+            <span
+              className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
+                statusFilter === "waspada"
+                  ? "bg-white/20 text-white"
+                  : "bg-slate-100 text-slate-600"
+              }`}
+            >
               <Clock size={16} />
             </span>
           </div>
           <div className="mt-2">
-            <div className="text-2xl font-extrabold text-[#0F172A] tracking-tight">
-              {isLoading ? <Skeleton className="h-7 w-12" /> : metrics.waspadaCount}
+            <div
+              className={`text-2xl font-extrabold tracking-tight ${
+                statusFilter === "waspada" ? "text-white" : "text-[#0F172A]"
+              }`}
+            >
+              {isLoading ? (
+                <Skeleton className={`h-7 w-12 ${statusFilter === "waspada" ? "bg-white/30" : ""}`} />
+              ) : (
+                metrics.waspadaCount
+              )}
             </div>
-            <p className="text-[11px] text-slate-400 mt-0.5">Persiapan purnabakti</p>
+            <p
+              className={`text-[11px] mt-0.5 ${
+                statusFilter === "waspada" ? "text-blue-100" : "text-slate-400"
+              }`}
+            >
+              Persiapan purnabakti
+            </p>
           </div>
-        </motion.article>
+        </button>
       </section>
 
       {/* FILTER & SEARCH TOOLBAR */}

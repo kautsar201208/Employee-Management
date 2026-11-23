@@ -31,7 +31,7 @@ export function Skeleton({ as: Component = "span", className = "", ...props }: S
  */
 export function SkeletonStatCard() {
   return (
-    <div className="home-stat-card p-4 rounded-xl border border-slate-200/80 bg-white dark:bg-[#1c2738] dark:border-slate-800 space-y-3">
+    <div className="p-4 rounded-2xl border border-slate-200/80 bg-white shadow-2xs dark:bg-[#1c2738] dark:border-slate-800 space-y-3">
       <div className="flex items-center justify-between">
         <Skeleton className="h-3 w-24" />
         <Skeleton className="h-8 w-8 rounded-full" />

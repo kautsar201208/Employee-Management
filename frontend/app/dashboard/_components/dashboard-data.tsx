@@ -378,45 +378,38 @@ export default function DashboardData() {
       >
         {/* KARTU 1: TOTAL PEGAWAI */}
         <motion.article
-          className="home-stat-card"
+          className="rounded-2xl border p-4 shadow-md ring-2 ring-blue-500/25 flex flex-col justify-between transition-all bg-[#2563EB] text-white border-[#2563EB]"
           variants={fadeUpVariants}
           whileHover={shouldReduceMotion ? undefined : { y: -2 }}
         >
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+            <span className="text-[11px] font-bold text-blue-100 uppercase tracking-wider">
               Total Pegawai
             </span>
             <span
-              className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 bg-[#eff6ff] text-[#2563eb]"
+              className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 bg-white/20 text-white"
               aria-hidden="true"
             >
               <Users size={16} />
             </span>
           </div>
 
-          <div className="my-1">
+          <div className="mt-2">
             <div className="flex items-baseline gap-1.5">
-              <span className="text-3xl font-extrabold text-[#0d1b2e] tracking-tight">
+              <span className="text-2xl font-extrabold text-white tracking-tight">
                 {topMetrics.totalEmployees.toLocaleString("id-ID")}
               </span>
-              <span className="text-xs font-semibold text-slate-400">orang</span>
+              <span className="text-xs font-semibold text-blue-200">orang</span>
             </div>
-          </div>
-
-          <div>
-            <div className="flex items-center gap-1.5 text-[11px] font-medium text-slate-500 mb-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#2563eb]" />
-              <span>Pegawai Aktif Terdata di Sistem</span>
-            </div>
-            <div className="w-full h-1 bg-slate-100 rounded-full overflow-hidden">
-              <div className="w-1/3 h-full bg-[#2563eb] rounded-full" />
-            </div>
+            <p className="text-[11px] mt-0.5 text-blue-100">
+              Pegawai aktif terpantau di sistem
+            </p>
           </div>
         </motion.article>
 
         {/* KARTU 2: JENIS KELAMIN */}
         <motion.article
-          className="home-stat-card"
+          className="rounded-2xl border border-slate-200/80 p-4 shadow-2xs flex flex-col justify-between transition-all bg-white text-slate-800 hover:border-slate-300 hover:shadow-xs"
           variants={fadeUpVariants}
           whileHover={shouldReduceMotion ? undefined : { y: -2 }}
         >
@@ -425,7 +418,7 @@ export default function DashboardData() {
               Jenis Kelamin
             </span>
             <span
-              className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 bg-[#eff6ff] text-[#2563eb]"
+              className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 bg-slate-100 text-slate-600"
               aria-hidden="true"
             >
               <Clock size={16} />
@@ -467,7 +460,7 @@ export default function DashboardData() {
 
         {/* KARTU 3: STATUS KEPEGAWAIAN */}
         <motion.article
-          className="home-stat-card"
+          className="rounded-2xl border border-slate-200/80 p-4 shadow-2xs flex flex-col justify-between transition-all bg-white text-slate-800 hover:border-slate-300 hover:shadow-xs"
           variants={fadeUpVariants}
           whileHover={shouldReduceMotion ? undefined : { y: -2 }}
         >
@@ -476,7 +469,7 @@ export default function DashboardData() {
               Status Kepegawaian
             </span>
             <span
-              className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 bg-[#eff6ff] text-[#2563eb]"
+              className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 bg-slate-100 text-slate-600"
               aria-hidden="true"
             >
               <BadgeCheck size={16} />
@@ -518,7 +511,7 @@ export default function DashboardData() {
 
         {/* KARTU 4: JENIS JABATAN */}
         <motion.article
-          className="home-stat-card"
+          className="rounded-2xl border border-slate-200/80 p-4 shadow-2xs flex flex-col justify-between transition-all bg-white text-slate-800 hover:border-slate-300 hover:shadow-xs"
           variants={fadeUpVariants}
           whileHover={shouldReduceMotion ? undefined : { y: -2 }}
         >
@@ -527,7 +520,7 @@ export default function DashboardData() {
               Jenis Jabatan
             </span>
             <span
-              className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 bg-[#eff6ff] text-[#2563eb]"
+              className="w-8 h-8 rounded-full flex items-center justify-center shrink-0 bg-slate-100 text-slate-600"
               aria-hidden="true"
             >
               <Landmark size={16} />

@@ -376,65 +376,80 @@ export default function OutsourcingDirectory() {
 
       {/* Stats */}
       <motion.div
-        className="employee-stats"
+        className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"
         variants={cardVariants}
         initial="hidden"
         animate="visible"
       >
         <button
           type="button"
-          className={`stat-card${jabatanFilter === "all" ? " active" : ""}`}
+          className={`text-left rounded-2xl border p-4 shadow-2xs flex flex-col justify-between transition-all cursor-pointer ${
+            jabatanFilter === "all"
+              ? "bg-[#2563EB] text-white border-[#2563EB] shadow-md ring-2 ring-blue-500/25"
+              : "bg-white text-slate-800 border-slate-200/80 hover:border-slate-300 hover:shadow-xs"
+          }`}
           onClick={() => {
             setJabatanFilter("all");
             setCurrentPage(1);
           }}
           title="Tampilkan semua pegawai"
         >
-          <span className="stat-icon">
-            <User size={20} strokeWidth={2.2} />
-          </span>
-          <div>
-            <div className="stat-value">
+          <div className="flex items-center justify-between">
+            <span
+              className={`text-[11px] font-bold uppercase tracking-wider ${
+                jabatanFilter === "all" ? "text-blue-100" : "text-slate-500"
+              }`}
+            >
+              Total Alih Daya
+            </span>
+            <span
+              className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
+                jabatanFilter === "all"
+                  ? "bg-white/20 text-white"
+                  : "bg-slate-100 text-slate-600"
+              }`}
+            >
+              <User size={16} />
+            </span>
+          </div>
+          <div className="mt-2">
+            <div
+              className={`text-2xl font-extrabold tracking-tight ${
+                jabatanFilter === "all" ? "text-white" : "text-[#0F172A]"
+              }`}
+            >
               {isLoading ? (
-                <Skeleton className="h-6 w-12 my-0.5 inline-block" />
+                <Skeleton className={`h-7 w-12 ${jabatanFilter === "all" ? "bg-white/30" : ""}`} />
               ) : (
                 employees.length
               )}
             </div>
-            <div className="stat-label">Total Karyawan</div>
+            <p
+              className={`text-[11px] mt-0.5 ${
+                jabatanFilter === "all" ? "text-blue-100" : "text-slate-400"
+              }`}
+            >
+              Tenaga alih daya terpantau
+            </p>
           </div>
         </button>
 
         {isLoading ? (
-          <>
-            <div className="stat-card opacity-70">
-              <span className="stat-icon">
-                <Skeleton className="h-5 w-5 rounded-full" />
-              </span>
-              <div className="space-y-1">
-                <Skeleton className="h-5 w-8" />
-                <Skeleton className="h-3 w-16" />
+          Array.from({ length: 3 }).map((_, i) => (
+            <div
+              key={i}
+              className="rounded-2xl border border-slate-200/80 p-4 bg-white shadow-2xs flex flex-col justify-between"
+            >
+              <div className="flex items-center justify-between">
+                <Skeleton className="h-3.5 w-24" />
+                <Skeleton className="h-8 w-8 rounded-full" />
+              </div>
+              <div className="mt-2 space-y-1">
+                <Skeleton className="h-7 w-12" />
+                <Skeleton className="h-3 w-28" />
               </div>
             </div>
-            <div className="stat-card opacity-70">
-              <span className="stat-icon">
-                <Skeleton className="h-5 w-5 rounded-full" />
-              </span>
-              <div className="space-y-1">
-                <Skeleton className="h-5 w-8" />
-                <Skeleton className="h-3 w-20" />
-              </div>
-            </div>
-            <div className="stat-card opacity-70">
-              <span className="stat-icon">
-                <Skeleton className="h-5 w-5 rounded-full" />
-              </span>
-              <div className="space-y-1">
-                <Skeleton className="h-5 w-8" />
-                <Skeleton className="h-3 w-20" />
-              </div>
-            </div>
-          </>
+          ))
         ) : statsByJabatan.map(([jabatanName, count]) => {
           const Icon = getJabatanIcon(jabatanName);
           const isActive = jabatanFilter === jabatanName;
@@ -442,19 +457,50 @@ export default function OutsourcingDirectory() {
             <button
               type="button"
               key={jabatanName}
-              className={`stat-card${isActive ? " active" : ""}`}
+              className={`text-left rounded-2xl border p-4 shadow-2xs flex flex-col justify-between transition-all cursor-pointer ${
+                isActive
+                  ? "bg-[#2563EB] text-white border-[#2563EB] shadow-md ring-2 ring-blue-500/25"
+                  : "bg-white text-slate-800 border-slate-200/80 hover:border-slate-300 hover:shadow-xs"
+              }`}
               onClick={() => {
                 setJabatanFilter((prev) => (prev === jabatanName ? "all" : jabatanName));
                 setCurrentPage(1);
               }}
               title={`Filter berdasarkan jabatan ${jabatanName}`}
             >
-              <span className="stat-icon">
-                <Icon size={20} strokeWidth={2} />
-              </span>
-              <div>
-                <div className="stat-value">{count}</div>
-                <div className="stat-label">{jabatanName}</div>
+              <div className="flex items-center justify-between">
+                <span
+                  className={`text-[11px] font-bold uppercase tracking-wider ${
+                    isActive ? "text-blue-100" : "text-slate-500"
+                  }`}
+                >
+                  {jabatanName}
+                </span>
+                <span
+                  className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
+                    isActive
+                      ? "bg-white/20 text-white"
+                      : "bg-slate-100 text-slate-600"
+                  }`}
+                >
+                  <Icon size={16} />
+                </span>
+              </div>
+              <div className="mt-2">
+                <div
+                  className={`text-2xl font-extrabold tracking-tight ${
+                    isActive ? "text-white" : "text-[#0F172A]"
+                  }`}
+                >
+                  {count}
+                </div>
+                <p
+                  className={`text-[11px] mt-0.5 ${
+                    isActive ? "text-blue-100" : "text-slate-400"
+                  }`}
+                >
+                  Tenaga terdata
+                </p>
               </div>
             </button>
           );

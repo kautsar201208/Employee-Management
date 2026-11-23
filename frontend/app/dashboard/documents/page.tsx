@@ -380,88 +380,94 @@ export default function AdminDocumentsPage() {
           )}
 
           {/* TOP METRIC CARDS (4 cards) */}
-          <section className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
             {/* 1. Total Berkas */}
-            <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs flex items-center justify-between">
-              <div>
-                <span className="text-[11px] font-semibold text-slate-400 tracking-wider uppercase block mb-1">
-                  TOTAL BERKAS
+            <div className="rounded-2xl border p-4 shadow-2xs flex flex-col justify-between transition-all bg-[#2563EB] text-white border-[#2563EB] shadow-md ring-2 ring-blue-500/25">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-blue-100">
+                  Total Berkas
                 </span>
-                <span className="text-2xl sm:text-3xl font-extrabold text-[#0F172A] leading-tight block">
-                  {stats.totalFiles}
-                </span>
-                <span className="text-xs text-slate-400 block mt-1">
-                  Dokumen terunggah
+                <span className="w-8 h-8 rounded-full flex items-center justify-center transition-colors bg-white/20 text-white">
+                  <FileText size={16} />
                 </span>
               </div>
-              <div className="w-10 h-10 rounded-full bg-[#EBF3FE] text-[#2563EB] flex items-center justify-center shrink-0">
-                <FileText size={18} strokeWidth={2} />
+              <div className="mt-2">
+                <div className="text-2xl font-extrabold tracking-tight text-white">
+                  {isLoading ? <Skeleton className="h-7 w-12 bg-white/30" /> : stats.totalFiles}
+                </div>
+                <p className="text-[11px] mt-0.5 text-blue-100">
+                  Dokumen digital terunggah
+                </p>
               </div>
             </div>
 
             {/* 2. Pegawai Pengunggah */}
-            <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs flex items-center justify-between">
-              <div>
-                <span className="text-[11px] font-semibold text-slate-400 tracking-wider uppercase block mb-1">
-                  PEGAWAI PENGUNGGAH
+            <div className="rounded-2xl border p-4 shadow-2xs flex flex-col justify-between transition-all bg-white text-slate-800 border-slate-200/80 hover:border-slate-300 hover:shadow-xs">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  Pegawai Pengunggah
                 </span>
-                <span className="text-2xl sm:text-3xl font-extrabold text-[#0F172A] leading-tight block">
-                  {stats.employeeCount}
-                </span>
-                <span className="text-xs text-slate-400 block mt-1">
-                  Pegawai aktif
+                <span className="w-8 h-8 rounded-full flex items-center justify-center transition-colors bg-slate-100 text-slate-600">
+                  <Users size={16} />
                 </span>
               </div>
-              <div className="w-10 h-10 rounded-full bg-[#EBF3FE] text-[#2563EB] flex items-center justify-center shrink-0">
-                <Users size={18} strokeWidth={2} />
+              <div className="mt-2">
+                <div className="text-2xl font-extrabold tracking-tight text-[#0F172A]">
+                  {isLoading ? <Skeleton className="h-7 w-12" /> : stats.employeeCount}
+                </div>
+                <p className="text-[11px] mt-0.5 text-slate-400">
+                  Pegawai aktif berkontribusi
+                </p>
               </div>
             </div>
 
             {/* 3. Format Dokumen */}
-            <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs flex items-center justify-between">
-              <div>
-                <span className="text-[11px] font-semibold text-slate-400 tracking-wider uppercase block mb-1">
-                  FORMAT DOKUMEN
+            <div className="rounded-2xl border p-4 shadow-2xs flex flex-col justify-between transition-all bg-white text-slate-800 border-slate-200/80 hover:border-slate-300 hover:shadow-xs">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  Format Dokumen
                 </span>
-                <div className="flex items-baseline gap-1 my-0.5">
-                  <span className="text-xl sm:text-2xl font-extrabold text-[#DC2626]">
-                    {stats.pdfCount}
-                  </span>
-                  <span className="text-xs font-bold text-[#DC2626] mr-1.5">
-                    PDF
-                  </span>
-                  <span className="text-slate-300 font-bold">•</span>
-                  <span className="text-xl sm:text-2xl font-extrabold text-[#2563EB] ml-1.5">
-                    {stats.imageCount}
-                  </span>
-                  <span className="text-xs font-bold text-[#2563EB]">
-                    Gambar
-                  </span>
-                </div>
-                <span className="text-xs text-slate-400 block mt-1">
-                  Tipe berkas valid
+                <span className="w-8 h-8 rounded-full flex items-center justify-center transition-colors bg-slate-100 text-slate-600">
+                  <CheckCircle2 size={16} />
                 </span>
               </div>
-              <div className="w-10 h-10 rounded-full bg-[#EBF3FE] text-[#2563EB] flex items-center justify-center shrink-0">
-                <CheckCircle2 size={18} strokeWidth={2} />
+              <div className="mt-2">
+                <div className="text-2xl font-extrabold tracking-tight text-[#0F172A]">
+                  {isLoading ? (
+                    <Skeleton className="h-7 w-20" />
+                  ) : (
+                    <span className="text-xl sm:text-2xl">
+                      <span className="text-rose-600">{stats.pdfCount}</span>{" "}
+                      <span className="text-xs font-semibold text-slate-400">PDF</span>{" "}
+                      <span className="text-slate-300 font-bold">&bull;</span>{" "}
+                      <span className="text-blue-600">{stats.imageCount}</span>{" "}
+                      <span className="text-xs font-semibold text-slate-400">Gbr</span>
+                    </span>
+                  )}
+                </div>
+                <p className="text-[11px] mt-0.5 text-slate-400">
+                  Tipe berkas valid &amp; sah
+                </p>
               </div>
             </div>
 
             {/* 4. Penyimpanan */}
-            <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-2xs flex items-center justify-between">
-              <div>
-                <span className="text-[11px] font-semibold text-slate-400 tracking-wider uppercase block mb-1">
-                  PENYIMPANAN
+            <div className="rounded-2xl border p-4 shadow-2xs flex flex-col justify-between transition-all bg-white text-slate-800 border-slate-200/80 hover:border-slate-300 hover:shadow-xs">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  Penyimpanan
                 </span>
-                <span className="text-2xl sm:text-3xl font-extrabold text-[#0F172A] leading-tight block">
-                  {stats.totalBytesFormatted}
-                </span>
-                <span className="text-xs text-slate-400 block mt-1">
-                  Kapasitas terpakai
+                <span className="w-8 h-8 rounded-full flex items-center justify-center transition-colors bg-slate-100 text-slate-600">
+                  <HardDrive size={16} />
                 </span>
               </div>
-              <div className="w-10 h-10 rounded-full bg-[#EBF3FE] text-[#2563EB] flex items-center justify-center shrink-0">
-                <HardDrive size={18} strokeWidth={2} />
+              <div className="mt-2">
+                <div className="text-2xl font-extrabold tracking-tight text-[#0F172A]">
+                  {isLoading ? <Skeleton className="h-7 w-16" /> : stats.totalBytesFormatted}
+                </div>
+                <p className="text-[11px] mt-0.5 text-slate-400">
+                  Total kapasitas terpakai
+                </p>
               </div>
             </div>
           </section>

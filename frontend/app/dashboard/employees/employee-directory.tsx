@@ -12,6 +12,10 @@ import {
   Trash2,
   X,
   RefreshCw,
+  Users,
+  UserCheck,
+  FileText,
+  GraduationCap,
 } from "lucide-react";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Skeleton, SkeletonTableRow } from "../_components/skeleton";
@@ -740,22 +744,30 @@ export default function EmployeeDirectory() {
     {
       label: "Total Karyawan",
       value: String(employeeRows.length),
-      icon: "♙",
+      subtitle: "Pegawai aktif terpantau",
+      icon: Users,
+      highlight: true,
     },
     {
       label: "Pegawai Tetap",
       value: String(permanentCount),
-      icon: "✓",
+      subtitle: "Status PNS / ASN tetap",
+      icon: UserCheck,
+      highlight: false,
     },
     {
       label: "Kontrak (PKWT)",
       value: String(contractCount),
-      icon: "▤",
+      subtitle: "Perjanjian kerja waktu tertentu",
+      icon: FileText,
+      highlight: false,
     },
     {
       label: "Magang & Internship",
       value: String(internCount),
-      icon: "▦",
+      subtitle: "Peserta magang & PKL aktif",
+      icon: GraduationCap,
+      highlight: false,
     },
   ];
 
@@ -1105,35 +1117,67 @@ export default function EmployeeDirectory() {
         variants={cardVariants}
       >
       <section
-        className="employees-summary-grid"
+        className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4"
         aria-label="Ringkasan data karyawan"
       >
-        {employeeStats.map((stat) => (
-          <motion.article
-            className="employees-summary-card"
-            key={stat.label}
-            variants={cardVariants}
-            whileHover={
-              shouldReduceMotion
-                ? undefined
-                : { y: -2 }
-            }
-          >
-            <div>
-              <span>{stat.label}</span>
-              <strong>
-                {isLoading ? <Skeleton className="h-6 w-12 inline-block my-0.5" /> : stat.value}
-              </strong>
-            </div>
-
-            <span
-              className="employees-summary-icon"
-              aria-hidden="true"
+        {employeeStats.map((stat) => {
+          const Icon = stat.icon;
+          return (
+            <motion.article
+              key={stat.label}
+              className={`rounded-2xl border p-4 shadow-2xs flex flex-col justify-between transition-all ${
+                stat.highlight
+                  ? "bg-[#2563EB] text-white border-[#2563EB] shadow-md ring-2 ring-blue-500/25"
+                  : "bg-white text-slate-800 border-slate-200/80 hover:border-slate-300 hover:shadow-xs"
+              }`}
+              variants={cardVariants}
+              whileHover={
+                shouldReduceMotion
+                  ? undefined
+                  : { y: -2 }
+              }
             >
-              {stat.icon}
-            </span>
-          </motion.article>
-        ))}
+              <div className="flex items-center justify-between">
+                <span
+                  className={`text-[11px] font-bold uppercase tracking-wider ${
+                    stat.highlight ? "text-blue-100" : "text-slate-500"
+                  }`}
+                >
+                  {stat.label}
+                </span>
+                <span
+                  className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
+                    stat.highlight
+                      ? "bg-white/20 text-white"
+                      : "bg-slate-100 text-slate-600"
+                  }`}
+                >
+                  <Icon size={16} />
+                </span>
+              </div>
+              <div className="mt-2">
+                <div
+                  className={`text-2xl font-extrabold tracking-tight ${
+                    stat.highlight ? "text-white" : "text-[#0F172A]"
+                  }`}
+                >
+                  {isLoading ? (
+                    <Skeleton className={`h-7 w-12 ${stat.highlight ? "bg-white/30" : ""}`} />
+                  ) : (
+                    stat.value
+                  )}
+                </div>
+                <p
+                  className={`text-[11px] mt-0.5 ${
+                    stat.highlight ? "text-blue-100" : "text-slate-400"
+                  }`}
+                >
+                  {stat.subtitle}
+                </p>
+              </div>
+            </motion.article>
+          );
+        })}
       </section>
 
       {!isEmployeeFormOpen && mutationFeedback && (
