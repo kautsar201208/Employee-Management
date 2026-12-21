@@ -3,23 +3,18 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import Link from "next/link";
 import {
-  Building2,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
-  Info,
   Pencil,
   Plus,
   RefreshCw,
   Search,
   Trash2,
-  TrendingDown,
-  TrendingUp,
-  Users,
   X,
   AlertTriangle,
 } from "lucide-react";
-import { Skeleton, SkeletonTableRow } from "../_components/skeleton";
+import { SkeletonTableRow } from "../_components/skeleton";
 import {
   ACCESS_TOKEN_KEY,
   createBezetting,
@@ -49,7 +44,7 @@ type FormValues = {
   keterangan: string;
 };
 
-function createEmptyForm(defaultBagian = BEZETTING_BAGIAN_LIST[0]): FormValues {
+function createEmptyForm(defaultBagian: string = BEZETTING_BAGIAN_LIST[0]): FormValues {
   return {
     bagian: defaultBagian,
     kategori: "Fungsional & Pelaksana",
@@ -200,28 +195,6 @@ export default function BezettingDirectory() {
       };
     });
   }, [items]);
-
-  // Ringkasan keseluruhan (atau sesuai bagian yang dipilih)
-  const overallMetrics = useMemo(() => {
-    const scope =
-      selectedBagian === "all"
-        ? items
-        : items.filter((i) => i.bagian === selectedBagian);
-
-    const totalJabatan = scope.length;
-    const totalB = scope.reduce((acc, r) => acc + (Number(r.b) || 0), 0);
-    const totalK = scope.reduce((acc, r) => acc + (Number(r.k) || 0), 0);
-    const totalKurang = scope.reduce(
-      (acc, r) => (r.selisih < 0 ? acc + Math.abs(r.selisih) : acc),
-      0
-    );
-    const totalLebih = scope.reduce(
-      (acc, r) => (r.selisih > 0 ? acc + r.selisih : acc),
-      0
-    );
-
-    return { totalJabatan, totalB, totalK, totalKurang, totalLebih };
-  }, [items, selectedBagian]);
 
   // Filter rows
   const filtered = useMemo(() => {
@@ -382,9 +355,9 @@ export default function BezettingDirectory() {
   }
 
   return (
-    <div className="space-y-6 min-w-0 max-w-full w-full">
+    <div className="w-full min-w-0 max-w-full space-y-5">
       {/* ── HEADER ── */}
-      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-1 pb-2 border-b border-slate-200/80">
+      <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-1">
         <div>
           <div className="flex items-center gap-1.5 text-xs text-slate-500 mb-1">
             <Link href="/dashboard" className="hover:text-[#2563EB] transition-colors">
@@ -396,9 +369,8 @@ export default function BezettingDirectory() {
             <span className="font-semibold text-slate-800">Bezetting Pegawai</span>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight flex items-center gap-2.5">
-            <Building2 className="text-[#2563EB]" size={28} />
-            <span>Bezetting &amp; Kebutuhan Pegawai</span>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight">
+            Bezetting &amp; Kebutuhan Pegawai
           </h1>
 
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
@@ -450,140 +422,6 @@ export default function BezettingDirectory() {
           </button>
         </div>
       )}
-
-      {/* ── INFO LEGEND & SUPABASE STATUS ── */}
-      <div className="p-4 rounded-2xl bg-blue-50/70 border border-blue-200/80 text-blue-900 text-xs sm:text-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-3 shadow-2xs">
-        <div className="flex items-center gap-2.5 font-medium">
-          <Info size={18} className="text-[#2563EB] shrink-0" />
-          <span>
-            <strong>Keterangan:</strong> <strong>B</strong> = Bezetting (Keadaan Sekarang) &bull;{" "}
-            <strong>K</strong> = Kebutuhan (Butuh) &bull;{" "}
-            <strong>+/-</strong> = Selisih (Negatif = Kurang, Positif = Lebih, 0 = Cukup/Sesuai).
-          </span>
-        </div>
-        {isUsingFallback && (
-          <span className="text-[11px] font-semibold text-amber-800 bg-amber-100 px-3 py-1 rounded-lg border border-amber-200 shrink-0">
-            Mode Data Excel (Jalankan SQL migrasi di Supabase untuk sinkronisasi DB)
-          </span>
-        )}
-      </div>
-
-      {/* ── RINGKASAN OVERALL (KEADAAN, BUTUH, KURANG, LEBIH) ── */}
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-2xs">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-              Keadaan Sekarang (B)
-            </span>
-            <span className="w-8 h-8 rounded-full bg-blue-50 text-[#2563EB] flex items-center justify-center">
-              <Users size={16} />
-            </span>
-          </div>
-          <div className="mt-2">
-            <div className="text-2xl font-extrabold text-[#0F172A]">
-              {isLoading ? <Skeleton className="h-7 w-12" /> : overallMetrics.totalB}
-            </div>
-            <p className="text-[11px] text-slate-400 mt-0.5">
-              Dari {overallMetrics.totalJabatan} formasi jabatan
-            </p>
-          </div>
-        </div>
-
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-2xs">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-indigo-600">
-              Total Kebutuhan (K)
-            </span>
-            <span className="w-8 h-8 rounded-full bg-indigo-50 text-indigo-600 flex items-center justify-center">
-              <Building2 size={16} />
-            </span>
-          </div>
-          <div className="mt-2">
-            <div className="text-2xl font-extrabold text-indigo-700">
-              {isLoading ? <Skeleton className="h-7 w-12" /> : overallMetrics.totalK}
-            </div>
-            <p className="text-[11px] text-slate-400 mt-0.5">
-              Target kebutuhan pegawai
-            </p>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          onClick={() => {
-            setStatusFilter(statusFilter === "kurang" ? "all" : "kurang");
-            setPage(1);
-          }}
-          className={`text-left rounded-2xl border p-4 shadow-2xs transition-all cursor-pointer ${
-            statusFilter === "kurang"
-              ? "bg-rose-600 text-white border-rose-600 shadow-md ring-2 ring-rose-500/25"
-              : "bg-white border-slate-200/80 hover:border-slate-300"
-          }`}
-        >
-          <div className="flex items-center justify-between">
-            <span
-              className={`text-[11px] font-bold uppercase tracking-wider ${
-                statusFilter === "kurang" ? "text-rose-100" : "text-rose-600"
-              }`}
-            >
-              Total Kekurangan (-)
-            </span>
-            <span
-              className={`w-8 h-8 rounded-full flex items-center justify-center ${
-                statusFilter === "kurang" ? "bg-white/20 text-white" : "bg-rose-50 text-rose-600"
-              }`}
-            >
-              <TrendingDown size={16} />
-            </span>
-          </div>
-          <div className="mt-2">
-            <div className={`text-2xl font-extrabold ${statusFilter === "kurang" ? "text-white" : "text-rose-700"}`}>
-              {isLoading ? <Skeleton className="h-7 w-12" /> : `-${overallMetrics.totalKurang}`}
-            </div>
-            <p className={`text-[11px] mt-0.5 ${statusFilter === "kurang" ? "text-rose-100" : "text-slate-400"}`}>
-              Klik untuk filter jabatan kurang
-            </p>
-          </div>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => {
-            setStatusFilter(statusFilter === "lebih" ? "all" : "lebih");
-            setPage(1);
-          }}
-          className={`text-left rounded-2xl border p-4 shadow-2xs transition-all cursor-pointer ${
-            statusFilter === "lebih"
-              ? "bg-emerald-600 text-white border-emerald-600 shadow-md ring-2 ring-emerald-500/25"
-              : "bg-white border-slate-200/80 hover:border-slate-300"
-          }`}
-        >
-          <div className="flex items-center justify-between">
-            <span
-              className={`text-[11px] font-bold uppercase tracking-wider ${
-                statusFilter === "lebih" ? "text-emerald-100" : "text-emerald-600"
-              }`}
-            >
-              Total Kelebihan (+)
-            </span>
-            <span
-              className={`w-8 h-8 rounded-full flex items-center justify-center ${
-                statusFilter === "lebih" ? "bg-white/20 text-white" : "bg-emerald-50 text-emerald-600"
-              }`}
-            >
-              <TrendingUp size={16} />
-            </span>
-          </div>
-          <div className="mt-2">
-            <div className={`text-2xl font-extrabold ${statusFilter === "lebih" ? "text-white" : "text-emerald-700"}`}>
-              {isLoading ? <Skeleton className="h-7 w-12" /> : `+${overallMetrics.totalLebih}`}
-            </div>
-            <p className={`text-[11px] mt-0.5 ${statusFilter === "lebih" ? "text-emerald-100" : "text-slate-400"}`}>
-              Klik untuk filter jabatan lebih
-            </p>
-          </div>
-        </button>
-      </section>
 
       {/* ── REKAP PER BAGIAN (PILIH BAGIAN) ── */}
       <section className="space-y-2.5">
