@@ -678,3 +678,100 @@ export async function deleteOutsourcingEmployee(accessToken: string, id: string)
     throw new Error(json?.message || "Gagal menghapus pegawai alih daya.");
   }
 }
+
+// =====================================================
+// BEZETTING & KEBUTUHAN PEGAWAI
+// =====================================================
+
+export type BezettingItem = {
+  id: string;
+  bagian: string;
+  kategori: string;
+  no_urut: number;
+  nama_jabatan: string;
+  kelas_jabatan: number;
+  b: number;
+  k: number;
+  selisih: number;
+  keterangan?: string | null;
+  created_at?: string;
+  updated_at?: string;
+};
+
+export type BezettingInput = {
+  bagian: string;
+  kategori?: string;
+  no_urut?: number;
+  nama_jabatan: string;
+  kelas_jabatan: number;
+  b: number;
+  k: number;
+  selisih?: number;
+  keterangan?: string | null;
+};
+
+export async function getBezetting(accessToken: string): Promise<BezettingItem[]> {
+  const res = await fetch(`${API_BASE_URL}/api/bezetting`, {
+    headers: { Authorization: `Bearer ${accessToken}` },
+    cache: "no-store",
+  });
+  if (res.status === 401) {
+    sessionStorage.removeItem(ACCESS_TOKEN_KEY);
+    throw new Error("Sesi login tidak valid. Silakan masuk kembali.");
+  }
+  const json = await res.json().catch(() => null);
+  if (!res.ok || !json?.success) {
+    throw new Error(json?.message || "Gagal mengambil data bezetting.");
+  }
+  return Array.isArray(json.data) ? json.data : [];
+}
+
+export async function createBezetting(
+  accessToken: string,
+  input: BezettingInput
+): Promise<BezettingItem> {
+  const res = await fetch(`${API_BASE_URL}/api/bezetting`, {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(input),
+  });
+  const json = await res.json().catch(() => null);
+  if (!res.ok || !json?.success) {
+    throw new Error(json?.message || "Gagal menambahkan data bezetting.");
+  }
+  return json.data;
+}
+
+export async function updateBezetting(
+  accessToken: string,
+  id: string,
+  input: Partial<BezettingInput>
+): Promise<BezettingItem> {
+  const res = await fetch(`${API_BASE_URL}/api/bezetting/${encodeURIComponent(id)}`, {
+    method: "PUT",
+    headers: {
+      Authorization: `Bearer ${accessToken}`,
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(input),
+  });
+  const json = await res.json().catch(() => null);
+  if (!res.ok || !json?.success) {
+    throw new Error(json?.message || "Gagal memperbarui data bezetting.");
+  }
+  return json.data;
+}
+
+export async function deleteBezetting(accessToken: string, id: string): Promise<void> {
+  const res = await fetch(`${API_BASE_URL}/api/bezetting/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+    headers: { Authorization: `Bearer ${accessToken}` },
+  });
+  const json = await res.json().catch(() => null);
+  if (!res.ok || !json?.success) {
+    throw new Error(json?.message || "Gagal menghapus data bezetting.");
+  }
+}
