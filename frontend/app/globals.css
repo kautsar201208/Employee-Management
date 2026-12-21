@@ -4537,6 +4537,18 @@ input {
   height: 0;
 }
 
+/* Sembunyikan scrollbar tetapi tetap bisa di-scroll */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
 /* Hilangkan semua garis pembatas pada baris skeleton */
 tr:has(.skeleton-shimmer),
 tr:has(.skeleton-shimmer) td {

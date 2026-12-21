@@ -132,7 +132,7 @@ export default function UserSidebar(props?: UserSidebarProps) {
 
         {/* Navigation */}
         <nav
-          className="flex-1 overflow-y-auto overflow-x-hidden py-3 space-y-4 select-none scrollbar-thin"
+          className="flex-1 overflow-y-auto overflow-x-hidden py-3 space-y-4 select-none no-scrollbar"
           aria-label="Navigasi Pegawai"
         >
           {MENU_GROUPS.map((group, groupIdx) => (
@@ -309,7 +309,7 @@ export default function UserSidebar(props?: UserSidebarProps) {
               animate={{ x: 0 }}
               exit={{ x: -280 }}
               transition={{ type: "spring", damping: 25, stiffness: 250 }}
-              className="fixed top-0 left-0 bottom-0 w-[280px] bg-[#3366CC] z-50 flex flex-col justify-between shadow-2xl md:hidden overflow-y-auto"
+              className="fixed top-0 left-0 bottom-0 w-[280px] bg-[#3366CC] z-50 flex flex-col justify-between shadow-2xl md:hidden overflow-y-auto no-scrollbar"
             >
               <div className="flex flex-col">
                 {/* Header Mobile */}

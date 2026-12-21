@@ -6,7 +6,6 @@ import {
   CalendarClock,
   CalendarDays,
   ClipboardCheck,
-  FolderKanban,
   GraduationCap,
   House,
   TrendingUp,
@@ -83,12 +82,6 @@ const MENU_GROUPS: MenuGroup[] = [
         label: "Data Pensiun",
         href: "/dashboard/pensiun",
         icon: CalendarClock,
-      },
-      {
-        id: "documents",
-        label: "Berkas Pegawai",
-        href: "/dashboard/documents",
-        icon: FolderKanban,
       },
     ],
   },
@@ -204,7 +197,7 @@ export default function Sidebar(_props: SidebarProps) {
 
       {/* ───────────────── 2. GROUPED MENU ITEMS ───────────────── */}
       <nav
-        className="flex-1 overflow-y-auto overflow-x-hidden py-3 space-y-4 select-none scrollbar-thin"
+        className="flex-1 overflow-y-auto overflow-x-hidden py-3 space-y-4 select-none no-scrollbar"
         aria-label="Navigasi utama"
       >
         {MENU_GROUPS.map((group, groupIdx) => (
