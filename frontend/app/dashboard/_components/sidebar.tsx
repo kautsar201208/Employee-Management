@@ -2,6 +2,7 @@
 
 import type { ElementType } from "react";
 import {
+  Building2,
   CalendarClock,
   CalendarDays,
   ClipboardCheck,
@@ -25,6 +26,7 @@ export type PageId =
   | "employees"
   | "documents"
   | "outsourcing"
+  | "bezetting"
   | "pensiun"
   | "attendance"
   | "kgb"
@@ -69,6 +71,12 @@ const MENU_GROUPS: MenuGroup[] = [
         label: "Data Alih Daya",
         href: "/dashboard/outsourcing",
         icon: UserCheck,
+      },
+      {
+        id: "bezetting",
+        label: "Bezetting Pegawai",
+        href: "/dashboard/bezetting",
+        icon: Building2,
       },
       {
         id: "pensiun",
@@ -126,6 +134,7 @@ function useActivePage(): PageId {
   if (pathname === "/dashboard") return "dashboard";
   if (pathname.startsWith("/dashboard/employees")) return "employees";
   if (pathname.startsWith("/dashboard/outsourcing")) return "outsourcing";
+  if (pathname.startsWith("/dashboard/bezetting")) return "bezetting";
   if (pathname.startsWith("/dashboard/pensiun")) return "pensiun";
   if (pathname.startsWith("/dashboard/documents")) return "documents";
   if (pathname.startsWith("/dashboard/attendance")) return "attendance";

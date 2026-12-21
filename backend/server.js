@@ -8,6 +8,7 @@ const dashboardRoutes = require("./routes/dashboardRoutes");
 const documentRoutes = require("./routes/documentRoutes");
 const outsourcingEmployeeRoutes = require("./routes/outsourcingEmployeeRoutes");
 const attendanceRoutes = require("./routes/attendanceRoutes");
+const bezettingRoutes = require("./routes/bezettingRoutes");
 
 const app = express();
 
@@ -35,6 +36,9 @@ app.use(
 "/api/outsourcing-employees",
 outsourcingEmployeeRoutes
 );
+
+// Route bezetting & kebutuhan pegawai
+app.use("/api/bezetting", bezettingRoutes);
 
 // Menjalankan server
 const PORT = process.env.PORT || 5000;
