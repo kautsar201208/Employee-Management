@@ -10,7 +10,6 @@ import {
   Eye,
   Pencil,
   Plus,
-  RefreshCw,
   Search,
   Trash2,
   X,
@@ -380,27 +379,6 @@ export default function AttendanceDirectory() {
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
             Akumulasi tahunan. Lupa absen dikonversi dengan rumus 120 menit ÷ 450 menit per hari.
           </p>
-        </div>
-
-        <div className="flex items-center gap-2 self-start sm:self-center">
-          <button
-            onClick={async () => {
-              setIsLoading(true);
-              const minDelay = new Promise((resolve) => setTimeout(resolve, 600));
-              try {
-                await Promise.allSettled([refreshSummaries(), minDelay]);
-              } finally {
-                setIsLoading(false);
-              }
-            }}
-            disabled={isLoading}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200/90 rounded-xl hover:bg-slate-50 hover:border-slate-300 transition-all shadow-xs disabled:opacity-60 cursor-pointer"
-            title="Perbarui Data"
-            type="button"
-          >
-            <RefreshCw size={14} className={isLoading ? "animate-spin text-slate-600" : "text-slate-600"} />
-            <span>Muat Ulang</span>
-          </button>
         </div>
       </header>
 

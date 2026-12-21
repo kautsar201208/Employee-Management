@@ -10,7 +10,6 @@ import {
   Clock,
   AlertTriangle,
   Search,
-  RefreshCw,
   ChevronLeft,
   ChevronRight,
   BookOpen,
@@ -558,16 +557,6 @@ export default function JPDirectory() {
           >
             <Plus size={15} />
             Tambah Data JP
-          </button>
-
-          <button
-            type="button"
-            onClick={handleRefresh}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200/90 rounded-xl hover:bg-slate-50 hover:border-slate-300 transition-all shadow-xs cursor-pointer"
-            title="Muat ulang data pegawai"
-          >
-            <RefreshCw size={14} className={`text-slate-600 ${isLoading ? "animate-spin" : ""}`} />
-            Muat Ulang
           </button>
         </div>
       </header>

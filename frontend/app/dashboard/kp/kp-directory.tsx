@@ -7,7 +7,6 @@ import {
   ChevronLeft,
   ChevronRight,
   Search,
-  RefreshCw,
   Download,
   Calendar,
   Clock,
@@ -390,16 +389,6 @@ export default function KPDirectory() {
           >
             <HelpCircle size={14} className="text-[#2563EB]" />
             <span>Panduan Aturan</span>
-          </button>
-          <button
-            onClick={fetchEmployees}
-            disabled={isLoading}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200/90 rounded-xl hover:bg-slate-50 hover:border-slate-300 transition-all shadow-xs disabled:opacity-60 cursor-pointer"
-            title="Perbarui Data"
-            type="button"
-          >
-            <RefreshCw size={14} className={isLoading ? "animate-spin text-slate-600" : "text-slate-600"} />
-            <span>Muat Ulang</span>
           </button>
           <button
             onClick={handleExportCSV}

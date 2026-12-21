@@ -8,7 +8,6 @@ import {
   ChevronRight,
   Pencil,
   Plus,
-  RefreshCw,
   Search,
   Trash2,
   X,
@@ -386,15 +385,6 @@ export default function BezettingDirectory() {
           >
             <Plus size={15} />
             Tambah Jabatan
-          </button>
-
-          <button
-            type="button"
-            onClick={loadData}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-200/90 rounded-xl hover:bg-slate-50 hover:border-slate-300 transition-all shadow-xs cursor-pointer"
-          >
-            <RefreshCw size={14} className={`text-slate-600 ${isLoading ? "animate-spin" : ""}`} />
-            Muat Ulang
           </button>
         </div>
       </header>
