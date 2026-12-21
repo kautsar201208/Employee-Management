@@ -13,7 +13,6 @@ import {
   RefreshCw,
   ChevronLeft,
   ChevronRight,
-  Info,
   BookOpen,
   X,
   Eye,
@@ -528,9 +527,9 @@ export default function JPDirectory() {
   }
 
   return (
-    <div className="space-y-6 min-w-0 max-w-full w-full">
+    <div className="w-full min-w-0 max-w-full space-y-5">
       {/* ── HEADER HALAMAN ── */}
-      <header className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200/80">
+      <header className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pt-1">
         <div>
           <div className="flex items-center gap-1.5 text-xs text-slate-500 mb-1">
             <Link href="/dashboard" className="hover:text-[#2563EB] transition-colors">
@@ -542,7 +541,8 @@ export default function JPDirectory() {
             <span className="font-semibold text-slate-800">Jam Belajar (JP)</span>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight "><span>Jam Belajar (JP) Pegawai</span>
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0F172A] tracking-tight">
+            Jam Belajar (JP) Pegawai
           </h1>
 
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
@@ -656,21 +656,21 @@ export default function JPDirectory() {
           <div className="flex items-center justify-between">
             <span
               className={`text-[11px] font-bold uppercase tracking-wider ${
-                filterStatus === "melampaui" ? "text-blue-100" : "text-emerald-600"
+                filterStatus === "melampaui" ? "text-blue-100" : "text-slate-500"
               }`}
             >
               Sudah Melampaui
             </span>
             <span
               className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
-                filterStatus === "melampaui" ? "bg-white/20 text-white" : "bg-emerald-100 text-emerald-700"
+                filterStatus === "melampaui" ? "bg-white/20 text-white" : "bg-slate-100 text-slate-600"
               }`}
             >
               <CheckCircle2 size={16} />
             </span>
           </div>
           <div className="mt-2">
-            <div className={`text-2xl font-extrabold tracking-tight ${filterStatus === "melampaui" ? "text-white" : "text-emerald-700"}`}>
+            <div className={`text-2xl font-extrabold tracking-tight ${filterStatus === "melampaui" ? "text-white" : "text-[#0F172A]"}`}>
               {metrics.melampaui}
             </div>
             <p className={`text-[11px] mt-0.5 ${filterStatus === "melampaui" ? "text-blue-100" : "text-slate-400"}`}>
@@ -695,21 +695,21 @@ export default function JPDirectory() {
           <div className="flex items-center justify-between">
             <span
               className={`text-[11px] font-bold uppercase tracking-wider ${
-                filterStatus === "belum" ? "text-blue-100" : "text-rose-600"
+                filterStatus === "belum" ? "text-blue-100" : "text-slate-500"
               }`}
             >
               Belum Melampaui
             </span>
             <span
               className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
-                filterStatus === "belum" ? "bg-white/20 text-white" : "bg-rose-100 text-rose-700"
+                filterStatus === "belum" ? "bg-white/20 text-white" : "bg-slate-100 text-slate-600"
               }`}
             >
               <XCircle size={16} />
             </span>
           </div>
           <div className="mt-2">
-            <div className={`text-2xl font-extrabold tracking-tight ${filterStatus === "belum" ? "text-white" : "text-rose-700"}`}>
+            <div className={`text-2xl font-extrabold tracking-tight ${filterStatus === "belum" ? "text-white" : "text-[#0F172A]"}`}>
               {metrics.belum}
             </div>
             <p className={`text-[11px] mt-0.5 ${filterStatus === "belum" ? "text-blue-100" : "text-slate-400"}`}>
@@ -734,21 +734,21 @@ export default function JPDirectory() {
           <div className="flex items-center justify-between">
             <span
               className={`text-[11px] font-bold uppercase tracking-wider ${
-                filterStatus === "khusus" ? "text-blue-100" : "text-amber-600"
+                filterStatus === "khusus" ? "text-blue-100" : "text-slate-500"
               }`}
             >
               Tubel / CLTN
             </span>
             <span
               className={`w-8 h-8 rounded-full flex items-center justify-center transition-colors ${
-                filterStatus === "khusus" ? "bg-white/20 text-white" : "bg-amber-100 text-amber-700"
+                filterStatus === "khusus" ? "bg-white/20 text-white" : "bg-slate-100 text-slate-600"
               }`}
             >
               <AlertTriangle size={16} />
             </span>
           </div>
           <div className="mt-2">
-            <div className={`text-2xl font-extrabold tracking-tight ${filterStatus === "khusus" ? "text-white" : "text-amber-700"}`}>
+            <div className={`text-2xl font-extrabold tracking-tight ${filterStatus === "khusus" ? "text-white" : "text-[#0F172A]"}`}>
               {metrics.khusus}
             </div>
             <p className={`text-[11px] mt-0.5 ${filterStatus === "khusus" ? "text-blue-100" : "text-slate-400"}`}>
@@ -844,7 +844,12 @@ export default function JPDirectory() {
               )}
               {filterStatus !== "all" && (
                 <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 border border-blue-200 font-medium">
-                  Status: {filterStatus}
+                  Status:{" "}
+                  {filterStatus === "melampaui"
+                    ? "Sudah Melampaui"
+                    : filterStatus === "belum"
+                    ? "Belum Melampaui"
+                    : "Tubel / CLTN / Tidak Ikut"}
                   <button type="button" onClick={() => setFilterStatus("all")} className="cursor-pointer">
                     <X size={12} />
                   </button>
@@ -875,9 +880,6 @@ export default function JPDirectory() {
               {filteredAndSorted.length} Pegawai
             </span>
           </div>
-          <span className="text-2xs text-slate-400">
-            Standar: PNS 30 JP/thn &bull; PPPK 24 JP/thn
-          </span>
         </div>
 
         <div className="overflow-x-auto">
@@ -945,8 +947,8 @@ export default function JPDirectory() {
                                 {row.nama}
                               </span>
                               {row.sedangProses && (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-amber-100 text-amber-800 border border-amber-300 shadow-2xs">
-                                  <Clock size={11} className="text-amber-600" />
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap bg-amber-50 text-amber-700 border border-amber-200">
+                                  <Clock size={11} className="text-amber-600 shrink-0" />
                                   Sedang Proses
                                 </span>
                               )}
@@ -968,7 +970,7 @@ export default function JPDirectory() {
                       {/* STATUS KEPEGAWAIAN */}
                       <td className="py-3 px-3.5 text-center">
                         <span
-                          className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold ${
+                          className={`inline-block whitespace-nowrap px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${
                             row.statusKepegawaian === "PNS"
                               ? "bg-blue-50 text-blue-700 border border-blue-200"
                               : row.statusKepegawaian === "PPPK"
@@ -983,18 +985,18 @@ export default function JPDirectory() {
                       </td>
 
                       {/* JAM PELAJARAN (JP) */}
-                      <td className="py-3 px-4 text-center">
+                      <td className="py-3 px-4 text-center whitespace-nowrap">
                         {row.jpStatus === "tubel" || row.jpStatus === "cltn" ? (
                           <div className="inline-flex flex-col items-center">
-                            <span className="font-extrabold text-slate-700 text-sm">0 JP</span>
-                            <span className="text-[10px] text-slate-400 uppercase font-semibold">
+                            <span className="font-bold text-slate-700 text-xs">0 JP</span>
+                            <span className="text-[10px] text-slate-400 uppercase font-medium">
                               ({row.jpStatus === "tubel" ? "Tubel" : "CLTN"})
                             </span>
                           </div>
                         ) : (
                           <div className="inline-flex flex-col items-center">
                             <span
-                              className={`text-sm sm:text-base font-extrabold ${
+                              className={`text-xs sm:text-[13px] font-bold ${
                                 row.jpStatus === "melampaui"
                                   ? "text-emerald-700"
                                   : row.jpStatus === "tidak_ikut"
@@ -1005,7 +1007,7 @@ export default function JPDirectory() {
                               {row.displayJp} JP
                             </span>
                             {row.jpTarget !== null && (
-                              <span className="text-[10.5px] text-slate-400">
+                              <span className="text-[10px] text-slate-400">
                                 Target: {row.jpTarget} JP
                               </span>
                             )}
@@ -1014,33 +1016,33 @@ export default function JPDirectory() {
                       </td>
 
                       {/* STATUS */}
-                      <td className="py-3 px-4 text-center">
+                      <td className="py-3 px-4 text-center whitespace-nowrap">
                         {row.jpStatus === "melampaui" && (
-                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                            <CheckCircle2 size={13} className="text-emerald-600" />
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap bg-emerald-50 text-emerald-700 border border-emerald-200">
+                            <CheckCircle2 size={12} className="text-emerald-600 shrink-0" />
                             Sudah Melampaui
                           </span>
                         )}
                         {row.jpStatus === "belum" && (
-                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">
-                            <XCircle size={13} className="text-rose-600" />
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap bg-rose-50 text-rose-700 border border-rose-200">
+                            <XCircle size={12} className="text-rose-600 shrink-0" />
                             Belum Melampaui
                           </span>
                         )}
                         {row.jpStatus === "tubel" && (
-                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">
-                            <AlertTriangle size={13} className="text-amber-600" />
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap bg-amber-50 text-amber-700 border border-amber-200">
+                            <AlertTriangle size={12} className="text-amber-600 shrink-0" />
                             Tugas Belajar
                           </span>
                         )}
                         {row.jpStatus === "cltn" && (
-                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200">
-                            <AlertTriangle size={13} className="text-slate-500" />
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap bg-slate-100 text-slate-700 border border-slate-200">
+                            <AlertTriangle size={12} className="text-slate-500 shrink-0" />
                             CLTN
                           </span>
                         )}
                         {row.jpStatus === "tidak_ikut" && (
-                          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-slate-50 text-slate-500 border border-slate-200">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap bg-slate-50 text-slate-500 border border-slate-200">
                             Tidak Ikut
                           </span>
                         )}
