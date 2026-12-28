@@ -32,6 +32,77 @@ const validateSummary = (body) => {
     return null;
 };
 
+const getMyAttendanceSummaries = async (req, res) => {
+    try {
+        let employee = req.employee;
+        const user = req.user;
+
+        if (!employee && user) {
+            const { data: empByAuth } = await supabaseAdmin
+                .from("employees")
+                .select("id")
+                .eq("auth_user_id", user.id)
+                .maybeSingle();
+            if (empByAuth) {
+                employee = empByAuth;
+            } else if (user.email) {
+                const { data: empByEmail } = await supabaseAdmin
+                    .from("employees")
+                    .select("id")
+                    .ilike("email", user.email.trim())
+                    .maybeSingle();
+                if (empByEmail) employee = empByEmail;
+            }
+        }
+
+        if (!employee?.id) {
+            return res.status(200).json({
+                success: true,
+                message: "Data pegawai belum terhubung",
+                data: []
+            });
+        }
+
+        const { data, error } = await supabaseAdmin
+            .from("employee_attendance_summaries")
+            .select(`
+                employee_id,
+                attendance_year,
+                alpha_days,
+                late_minutes,
+                early_leave_minutes,
+                forgot_clock_in_count,
+                forgot_clock_out_count,
+                forgotten_attendance_alpha_days,
+                total_alpha_equivalent_days
+            `)
+            .eq("employee_id", employee.id)
+            .order("attendance_year", { ascending: false });
+
+        if (error) {
+            console.error("My attendance summary query error:", error);
+            return res.status(500).json({
+                success: false,
+                message: "Gagal mengambil rekap kehadiran pribadi",
+                error: error.message
+            });
+        }
+
+        return res.status(200).json({
+            success: true,
+            message: "Rekap kehadiran pribadi berhasil diambil",
+            data: data || []
+        });
+    } catch (error) {
+        console.error("Get my attendance summaries error:", error);
+        return res.status(500).json({
+            success: false,
+            message: "Terjadi kesalahan saat mengambil rekap kehadiran pribadi",
+            error: error.message
+        });
+    }
+};
+
 const getAttendanceSummaries = async (req, res) => {
     try {
         const { data, error } = await supabaseAdmin
@@ -244,6 +315,7 @@ const deleteAttendanceSummary = async (req, res) => {
 };
 
 module.exports = {
+    getMyAttendanceSummaries,
     getAttendanceSummaries,
     createAttendanceSummary,
     updateAttendanceSummary,

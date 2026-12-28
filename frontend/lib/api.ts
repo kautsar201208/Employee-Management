@@ -369,6 +369,28 @@ export async function getDashboardSummary(accessToken: string, signal?: AbortSig
   return result.data;
 }
 
+export async function getMyAttendanceSummaries(
+  accessToken: string,
+  signal?: AbortSignal,
+): Promise<AttendanceSummary[]> {
+  let response: Response;
+  try {
+    response = await fetch(`${API_BASE_URL}/api/attendance/me`, {
+      headers: { Authorization: "Bearer " + accessToken },
+      cache: "no-store",
+      signal,
+    });
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") {
+      throw error;
+    }
+    throw new Error(`Backend tidak dapat dihubungi di ${API_BASE_URL}.`);
+  }
+
+  const result = await readApiResponse<AttendanceSummary[]>(response);
+  return result.data ?? [];
+}
+
 export async function getAttendanceSummaries(
   accessToken: string,
   signal?: AbortSignal,
