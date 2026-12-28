@@ -1,18 +1,17 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { motion } from "framer-motion";
-import { useUserSidebar } from "../_components/user-sidebar-context";
+import { motion, AnimatePresence } from "framer-motion";
 import {
   ACCESS_TOKEN_KEY,
   USER_EMAIL_KEY,
   USER_ROLE_KEY,
   getMyAccount,
   getMyAttendanceSummaries,
-  ApiEmployee,
+  type ApiEmployee,
   type AttendanceSummary,
 } from "@/lib/api";
 import { formatIndonesianDate } from "@/lib/employee-date";
@@ -24,28 +23,32 @@ import {
   type JPRaw,
 } from "@/lib/jpData";
 import { processEmployeePension } from "@/lib/pension";
+import { processEmployeeKGB } from "@/lib/kgb";
+import { processEmployeeKP } from "@/lib/kp";
 import {
-  Briefcase,
-  Menu,
-  CalendarDays,
-  Bell,
-  ChevronRight,
-  FileText,
-  LogOut,
   AlertCircle,
-  Mail,
-  Phone,
-  CreditCard,
-  GraduationCap,
-  ClipboardCheck,
-  CalendarClock,
-  CheckCircle2,
-  XCircle,
-  Clock,
   AlertTriangle,
+  Award,
+  Bell,
+  Briefcase,
+  Building2,
+  CalendarClock,
+  CalendarDays,
+  CheckCircle2,
+  ChevronDown,
+  ClipboardCheck,
+  Clock,
+  FolderOpen,
+  GraduationCap,
+  LogOut,
+  Pencil,
+  Settings,
+  TrendingUp,
+  User,
+  X,
+  XCircle,
 } from "lucide-react";
 
-// ====== Helper: format tanggal lahir dari "YYYY-MM-DD"
 function formatTanggalLahir(dateStr?: string | null): string {
   if (!dateStr) return "-";
   try {
@@ -59,11 +62,11 @@ function formatTanggalLahir(dateStr?: string | null): string {
   }
 }
 
-// ====== Helper: hitung masa kerja dari tmt_golongan
-function hitungMasaKerja(tmtGolongan?: string | null): string {
-  if (!tmtGolongan) return "-";
+function hitungMasaKerja(tmtDate?: string | null): string {
+  if (!tmtDate) return "-";
   try {
-    const tmt = new Date(tmtGolongan);
+    const tmt = new Date(tmtDate);
+    if (Number.isNaN(tmt.getTime())) return "-";
     const now = new Date();
     let years = now.getFullYear() - tmt.getFullYear();
     let months = now.getMonth() - tmt.getMonth();
@@ -71,24 +74,24 @@ function hitungMasaKerja(tmtGolongan?: string | null): string {
       years--;
       months += 12;
     }
+    if (years < 0) return "-";
     return `${years} Tahun ${months} Bulan`;
   } catch {
     return "-";
   }
 }
 
-// ====== Helper: ambil inisial dari nama
 function getInitials(name?: string | null): string {
   if (!name) return "?";
   return name
     .split(" ")
+    .filter(Boolean)
     .slice(0, 2)
     .map((w) => w[0])
     .join("")
     .toUpperCase();
 }
 
-// ====== Helper: format tim kerja tanpa singkatan
 function formatTimKerja(value?: string | null): string {
   if (!value) return "-";
   const trimmed = value.trim();
@@ -98,43 +101,104 @@ function formatTimKerja(value?: string | null): string {
   return trimmed;
 }
 
-// ====== Komponen: Baris info
-function InfoRow({ label, value }: { label: string; value?: string | null }) {
+function DetailField({
+  label,
+  value,
+  href,
+  tabular,
+  badge,
+  className = "",
+}: {
+  label: string;
+  value?: string | null;
+  href?: string;
+  tabular?: boolean;
+  badge?: boolean;
+  className?: string;
+}) {
   return (
-    <div>
-      <p className="text-slate-400 font-medium mb-0.5">{label}</p>
-      <p className="font-bold text-slate-800 break-words">{value || "-"}</p>
+    <div
+      className={`rounded-[14px] bg-[#F5F7FD] border border-[#E6EBF7] px-4 py-3 ${className}`}
+    >
+      <dt className="text-[12px] font-semibold tracking-[0.25px] text-[#686F7D] mb-1">
+        {label}
+      </dt>
+      {badge && value ? (
+        <dd className="mt-0.5">
+          <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#EEF2FC] text-[#1E429F] text-[12px] font-semibold">
+            {value}
+          </span>
+        </dd>
+      ) : href && value ? (
+        <dd className="text-[16px] leading-6 font-medium">
+          <a
+            href={href}
+            className="text-[#3366CC] hover:text-[#2259BF] underline-offset-2 hover:underline break-all"
+          >
+            {value}
+          </a>
+        </dd>
+      ) : (
+        <dd
+          className={`text-[16px] leading-6 font-medium text-[#191B22] break-words ${
+            tabular ? "tabular-nums" : ""
+          }`}
+        >
+          {value || "-"}
+        </dd>
+      )}
     </div>
   );
 }
 
-// ====== Komponen: Skeleton loading
-function SkeletonCard({ rows = 4 }: { rows?: number }) {
+function ProfileCard({
+  eyebrow,
+  title,
+  icon: Icon,
+  children,
+}: {
+  eyebrow: string;
+  title: string;
+  icon: React.ElementType;
+  children: React.ReactNode;
+}) {
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 animate-pulse">
-      <div className="h-4 bg-slate-200 rounded w-40 mb-4" />
-      <div className="grid grid-cols-2 gap-4">
-        {Array.from({ length: rows }).map((_, i) => (
-          <div key={i}>
-            <div className="h-3 bg-slate-100 rounded w-24 mb-1" />
-            <div className="h-4 bg-slate-200 rounded w-32" />
-          </div>
-        ))}
-      </div>
-    </div>
+    <article className="bg-white rounded-[24px] overflow-hidden border border-[#D5DDF0] shadow-[0_1px_2px_rgba(0,44,112,0.08),0_16px_36px_-16px_rgba(0,44,112,0.28)] h-full">
+      <header className="flex items-center justify-between px-6 sm:px-8 py-5 border-b border-[#D5DDF0] bg-gradient-to-br from-[#E4ECFC] to-[#F8FAFF]">
+        <div>
+          <span className="block text-[12px] font-semibold uppercase tracking-[0.8px] text-[#686F7D] mb-1">
+            {eyebrow}
+          </span>
+          <h2 className="text-[20px] font-semibold tracking-[-0.15px] text-[#191B22]">
+            {title}
+          </h2>
+        </div>
+        <div className="w-11 h-11 rounded-[16px] bg-gradient-to-br from-[#4A7FE0] to-[#1E429F] text-white shadow-[0_6px_14px_-4px_rgba(30,66,159,0.45)] flex items-center justify-center shrink-0">
+          <Icon size={22} aria-hidden="true" />
+        </div>
+      </header>
+      <div className="p-6 sm:p-8">{children}</div>
+    </article>
   );
 }
 
 export default function ProfilePage() {
   const router = useRouter();
-  const { openMobileMenu } = useUserSidebar();
-  const [todayFormatted, setTodayFormatted] = useState("Memuat tanggal...");
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const notifRef = useRef<HTMLDivElement>(null);
+  const profileRef = useRef<HTMLDivElement>(null);
 
   // State data pegawai
   const [employee, setEmployee] = useState<ApiEmployee | null>(null);
   const [attendanceSummaries, setAttendanceSummaries] = useState<AttendanceSummary[]>([]);
   const [jpRecords, setJpRecords] = useState<JPRaw[]>(JP_DATA_RAW_DEFAULT);
-  const [loggedUser, setLoggedUser] = useState<{ id?: string; email?: string; nip?: string } | null>(null);
+  const [loggedUser, setLoggedUser] = useState<{
+    id?: string;
+    email?: string;
+    nip?: string;
+  } | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [imageError, setImageError] = useState(false);
@@ -143,27 +207,27 @@ export default function ProfilePage() {
     sessionStorage.removeItem(ACCESS_TOKEN_KEY);
     sessionStorage.removeItem(USER_EMAIL_KEY);
     sessionStorage.removeItem(USER_ROLE_KEY);
-    document.cookie = "pusbanglin_role=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax";
+    document.cookie =
+      "pusbanglin_role=; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT; SameSite=Lax";
     router.replace("/auth/login");
   }
 
-  // Format hari ini
+  // Tutup dropdown saat klik di luar
   useEffect(() => {
-    try {
-      setTodayFormatted(
-        new Intl.DateTimeFormat("id-ID", {
-          weekday: "long",
-          day: "numeric",
-          month: "long",
-          year: "numeric",
-        }).format(new Date())
-      );
-    } catch {
-      // fallback
+    function handleOutside(e: MouseEvent) {
+      const target = e.target as Node;
+      if (notifRef.current && !notifRef.current.contains(target)) {
+        setNotifOpen(false);
+      }
+      if (profileRef.current && !profileRef.current.contains(target)) {
+        setProfileOpen(false);
+      }
     }
+    document.addEventListener("click", handleOutside);
+    return () => document.removeEventListener("click", handleOutside);
   }, []);
 
-  // Fetch data akun / pegawai yang sedang login
+  // Fetch data akun, kehadiran, dan JP
   useEffect(() => {
     const token = sessionStorage.getItem(ACCESS_TOKEN_KEY);
     if (!token) {
@@ -192,6 +256,7 @@ export default function ProfilePage() {
           getMyAccount(token),
           getMyAttendanceSummaries(token).catch(() => [] as AttendanceSummary[]),
         ]);
+
         if (account.user) {
           setLoggedUser(account.user);
         }
@@ -199,11 +264,15 @@ export default function ProfilePage() {
           setEmployee(account.employee);
           setAttendanceSummaries(myAttendance);
         } else {
-          setLoadError("Akun ini belum terhubung dengan data pegawai. Hubungi administrator.");
+          setLoadError(
+            "Akun ini belum terhubung dengan data pegawai. Hubungi administrator."
+          );
         }
       } catch (err) {
         console.error("Gagal memuat profil:", err);
-        setLoadError(err instanceof Error ? err.message : "Gagal memuat data profil.");
+        setLoadError(
+          err instanceof Error ? err.message : "Gagal memuat data profil."
+        );
       } finally {
         setIsLoading(false);
       }
@@ -216,639 +285,938 @@ export default function ProfilePage() {
   const displayName = employee?.nama_lengkap || employee?.nama || "-";
   const localPhoto = getLocalEmployeePhoto(employee);
   const displayPhoto =
-    (!imageError && employee?.profile_image)
-      ? employee.profile_image
-      : localPhoto;
+    !imageError && employee?.profile_image ? employee.profile_image : localPhoto;
   const masaKerja = hitungMasaKerja(employee?.tmt_cpns);
-  const tmtSejak = employee?.tmt_cpns
-    ? `TMT CPNS Sejak ${new Date(employee.tmt_cpns).getFullYear()}`
+  const phoneDisplay = employee?.nomor_ponsel
+    ? employee.nomor_ponsel.trim().startsWith("8")
+      ? "0" + employee.nomor_ponsel.trim()
+      : employee.nomor_ponsel
+    : null;
+
+  const jpInfo = useMemo(
+    () => (employee ? getEmployeeJPRecord(employee, jpRecords) : null),
+    [employee, jpRecords]
+  );
+  const pensionInfo = useMemo(
+    () => (employee ? processEmployeePension(employee) : null),
+    [employee]
+  );
+  const kgbInfo = useMemo(
+    () => (employee ? processEmployeeKGB(employee) : null),
+    [employee]
+  );
+  const kpInfo = useMemo(
+    () => (employee ? processEmployeeKP(employee) : null),
+    [employee]
+  );
+
+  const latestAttendance = useMemo(() => {
+    if (attendanceSummaries.length === 0) return null;
+    return [...attendanceSummaries].sort(
+      (a, b) => Number(b.attendance_year) - Number(a.attendance_year)
+    )[0];
+  }, [attendanceSummaries]);
+
+  const kehadiranStatLabel = latestAttendance
+    ? `${Math.trunc(Number(latestAttendance.total_alpha_equivalent_days) || 0)} Hari Alpha`
     : "-";
-  const jpInfo = employee ? getEmployeeJPRecord(employee, jpRecords) : null;
-  const pensionInfo = employee ? processEmployeePension(employee) : null;
 
   return (
-    <div className="w-full flex-1 flex flex-col min-w-0 text-[#121C2A] font-sans antialiased selection:bg-[#3366CC] selection:text-white">
-      {/* TOPBAR */}
-      <header className="sticky top-0 z-20 h-[82px] bg-white border-b border-slate-200 px-4 sm:px-8 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <button
-            onClick={openMobileMenu}
-            className="p-2 -ml-1 rounded-lg text-slate-500 hover:bg-slate-100 md:hidden transition-colors cursor-pointer"
-            aria-label="Buka menu"
+    <div className="min-h-screen flex flex-col bg-[#EDF1F9] text-[#191B22] antialiased">
+      {/* ── TOP BAR PUTIH (TANPA SIDEBAR) ── */}
+      <header className="sticky top-0 z-30 bg-white border-b border-[#E2E6F0]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 h-20 flex items-center justify-between gap-6">
+          {/* Logo & Nama Sistem */}
+          <Link
+            href="/Homepage/Profile"
+            className="flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3366CC] rounded-[12px]"
           >
-            <Menu className="w-5 h-5" />
-          </button>
-            <div>
-              <h1 className="text-sm font-bold text-[#121C2A]">Profil Pegawai</h1>
-              <p className="text-[11px] text-slate-500 leading-none mt-0.5">Data Kepegawaian Terintegrasi</p>
+            <div className="w-10 h-10 rounded-[12px] bg-[#3366CC] flex items-center justify-center text-white shadow-sm shrink-0 overflow-hidden p-1">
+              <Image
+                src="/pusbanglin-logo.png"
+                alt="Logo Pusbanglin"
+                width={32}
+                height={32}
+                className="w-full h-full object-contain"
+                priority
+              />
             </div>
-          </div>
-          <div className="flex items-center gap-3">
-            <div className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-[11px] font-semibold text-slate-600">
-              <CalendarDays className="w-3.5 h-3.5 text-[#3366CC]" />
-              {todayFormatted}
+            <div className="flex flex-col">
+              <span className="text-[16px] font-semibold text-[#191B22] leading-tight">
+                Portal Karyawan
+              </span>
+              <span className="text-[13px] text-[#686F7D] leading-tight">
+                Sistem Manajemen Pegawai
+              </span>
             </div>
-            <button className="relative p-2 rounded-lg text-slate-500 hover:bg-slate-100 transition-colors">
-              <Bell className="w-5 h-5" />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full ring-2 ring-white" />
-            </button>
+          </Link>
 
-            {/* Avatar topbar */}
-            <div className="flex items-center gap-2 pl-2 border-l border-slate-200">
-              <div className="relative w-8 h-8 rounded-full overflow-hidden ring-2 ring-[#3366CC]/20 bg-[#3366CC] flex items-center justify-center flex-shrink-0">
-                {displayPhoto ? (
-                  <Image
-                    src={displayPhoto}
-                    alt={displayName}
-                    fill
-                    sizes="32px"
-                    className="object-cover"
-                    onError={(e) => {
-                      (e.currentTarget as HTMLImageElement).style.display = "none";
+          {/* Kanan: Notifikasi & Pil Profil */}
+          <div className="flex items-center gap-3 sm:gap-4">
+            {/* Tombol Lonceng Notifikasi */}
+            <div className="relative" ref={notifRef}>
+              <button
+                type="button"
+                aria-label="Notifikasi"
+                aria-expanded={notifOpen}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setProfileOpen(false);
+                  setNotifOpen((prev) => !prev);
+                }}
+                className="relative inline-flex items-center justify-center w-11 h-11 rounded-full bg-[#F0F2F8] text-[#5A5E6B] hover:bg-[#EEF2FC] hover:text-[#3366CC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3366CC] transition-colors duration-150 cursor-pointer"
+              >
+                <Bell size={20} />
+                <span
+                  role="status"
+                  aria-label="Notifikasi baru"
+                  className="absolute top-2.5 right-2.5 w-2.5 h-2.5 rounded-full bg-[#3366CC] ring-2 ring-white"
+                />
+              </button>
+
+              {notifOpen && (
+                <div className="absolute right-0 mt-2 w-80 bg-white rounded-[16px] shadow-[0_12px_32px_-4px_rgba(25,27,34,0.12)] border border-[#E2E6F0] p-4 z-40">
+                  <div className="flex items-center justify-between pb-3 border-b border-[#E2E6F0]">
+                    <span className="text-[16px] font-semibold text-[#191B22]">
+                      Notifikasi
+                    </span>
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#EEF2FC] text-[#1E429F] text-[12px] font-semibold">
+                      Info
+                    </span>
+                  </div>
+                  <div className="divide-y divide-[#E2E6F0]">
+                    <div className="py-3 flex items-start gap-3">
+                      <div className="w-8 h-8 rounded-full bg-[#EEF2FC] text-[#3366CC] flex items-center justify-center shrink-0">
+                        <GraduationCap size={16} />
+                      </div>
+                      <div>
+                        <p className="text-[12px] font-semibold text-[#191B22]">
+                          Jam Belajar (JP)
+                        </p>
+                        <p className="text-[13px] text-[#5A5E6B]">
+                          {jpInfo
+                            ? `Total tercatat ${jpInfo.jp} JP (${jpInfo.statusLabel}).`
+                            : "Data JP belum tercatat."}
+                        </p>
+                      </div>
+                    </div>
+                    <div className="pt-3 flex items-start gap-3">
+                      <div className="w-8 h-8 rounded-full bg-[#EEF2FC] text-[#3366CC] flex items-center justify-center shrink-0">
+                        <CalendarDays size={16} />
+                      </div>
+                      <div>
+                        <p className="text-[12px] font-semibold text-[#191B22]">
+                          Gaji Berkala (KGB)
+                        </p>
+                        <p className="text-[13px] text-[#5A5E6B]">
+                          {kgbInfo
+                            ? `Jadwal berikutnya: ${kgbInfo.kgbSelanjutnyaFormatted}.`
+                            : "Data KGB belum tersedia."}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            {/* Pil Profil dengan Dropdown */}
+            <div className="relative" ref={profileRef}>
+              <button
+                type="button"
+                aria-expanded={profileOpen}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setNotifOpen(false);
+                  setProfileOpen((prev) => !prev);
+                }}
+                className="flex items-center gap-3 pl-2 pr-3 sm:pr-4 py-1.5 rounded-full bg-[#F5F7FB] hover:bg-[#EEF2FC]/60 border border-[#E2E6F0] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3366CC] cursor-pointer"
+              >
+                <div className="relative w-9 h-9 rounded-full overflow-hidden border border-[#E2E6F0] bg-[#3366CC] flex items-center justify-center shrink-0">
+                  {displayPhoto ? (
+                    <Image
+                      src={displayPhoto}
+                      alt={displayName}
+                      fill
+                      sizes="36px"
+                      className="object-cover object-top"
+                      onError={() => setImageError(true)}
+                    />
+                  ) : (
+                    <span className="text-white text-[12px] font-bold">
+                      {getInitials(displayName)}
+                    </span>
+                  )}
+                </div>
+                <div className="hidden sm:block text-left max-w-[160px]">
+                  <p className="text-[14px] font-semibold text-[#191B22] leading-tight truncate">
+                    {isLoading ? "Memuat..." : displayName}
+                  </p>
+                  <p className="text-[13px] text-[#686F7D] leading-tight truncate">
+                    {employee?.jabatan || "Karyawan"}
+                  </p>
+                </div>
+                <ChevronDown
+                  size={18}
+                  className="text-[#5A5E6B] shrink-0"
+                  aria-hidden="true"
+                />
+              </button>
+
+              {profileOpen && (
+                <div
+                  role="menu"
+                  className="absolute right-0 mt-2 w-56 bg-white rounded-[16px] shadow-[0_12px_32px_-4px_rgba(25,27,34,0.12)] border border-[#E2E6F0] py-2 z-40"
+                >
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={() => {
+                      setProfileOpen(false);
+                      setEditModalOpen(true);
                     }}
-                  />
-                ) : (
-                  <span className="text-white text-[11px] font-bold leading-none">
-                    {getInitials(displayName)}
-                  </span>
-                )}
-              </div>
-              <div className="hidden sm:flex flex-col">
-                <span className="text-xs font-bold text-[#121C2A] leading-tight">
-                  {isLoading ? "Memuat..." : displayName}
-                </span>
-                <span className="text-[11px] text-slate-500 leading-tight">
-                  {employee?.jabatan || employee?.jenis_jabatan || "Pegawai"}
-                </span>
-              </div>
+                    className="w-full flex items-center gap-3 px-4 py-2.5 text-[#191B22] hover:bg-[#EEF2FC] hover:text-[#3366CC] transition-colors duration-150 cursor-pointer"
+                  >
+                    <Settings size={18} />
+                    <span className="text-[14px] font-semibold">
+                      Pengaturan Akun
+                    </span>
+                  </button>
+                  <Link
+                    href="/Homepage/berkas"
+                    role="menuitem"
+                    onClick={() => setProfileOpen(false)}
+                    className="flex items-center gap-3 px-4 py-2.5 text-[#191B22] hover:bg-[#EEF2FC] hover:text-[#3366CC] transition-colors duration-150"
+                  >
+                    <FolderOpen size={18} />
+                    <span className="text-[14px] font-semibold">
+                      Kelola Berkas
+                    </span>
+                  </Link>
+                  <div className="my-1 border-t border-[#E2E6F0]" />
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={handleLogout}
+                    className="w-full flex items-center gap-3 px-4 py-2.5 text-[#BA1A1A] hover:bg-[#F5F7FB] transition-colors duration-150 cursor-pointer"
+                  >
+                    <LogOut size={18} />
+                    <span className="text-[14px] font-semibold">Keluar</span>
+                  </button>
+                </div>
+              )}
             </div>
           </div>
-        </header>
+        </div>
+      </header>
 
-        {/* BODY */}
-        <main className="p-4 sm:p-6 max-w-6xl w-full mx-auto flex flex-col gap-5">
+      {/* ── KONTEN UTAMA (SATU HALAMAN LENGKAP) ── */}
+      <main
+        id="top"
+        className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 py-6 sm:py-8 flex flex-col gap-6"
+      >
+        {/* LOADING */}
+        {isLoading && (
+          <div className="flex flex-col gap-6 animate-pulse">
+            <div className="h-[270px] rounded-[24px] bg-[#3366CC]/20" />
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div className="h-72 rounded-[24px] bg-white shadow-[0_4px_24px_-4px_rgba(25,27,34,0.06)]" />
+              <div className="h-72 rounded-[24px] bg-white shadow-[0_4px_24px_-4px_rgba(25,27,34,0.06)]" />
+            </div>
+          </div>
+        )}
 
-          {/* State: Loading */}
-          {isLoading && (
-            <>
-              {/* Hero skeleton */}
-              <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 animate-pulse">
-                <div className="flex flex-col sm:flex-row gap-5">
-                  <div className="w-24 h-24 rounded-2xl bg-slate-200 flex-shrink-0" />
-                  <div className="flex-1 flex flex-col gap-3">
-                    <div className="h-4 bg-slate-100 rounded w-32" />
-                    <div className="h-7 bg-slate-200 rounded w-64" />
-                    <div className="h-4 bg-slate-100 rounded w-48" />
-                    <div className="h-4 bg-slate-100 rounded w-56" />
+        {/* ERROR */}
+        {!isLoading && loadError && (
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="bg-white rounded-[24px] shadow-[0_4px_24px_-4px_rgba(25,27,34,0.06)] p-8 flex flex-col items-center gap-4 text-center max-w-lg mx-auto w-full mt-8"
+          >
+            <div className="w-14 h-14 rounded-[16px] bg-red-50 flex items-center justify-center">
+              <AlertCircle className="w-7 h-7 text-[#BA1A1A]" />
+            </div>
+            <div>
+              <h2 className="text-[20px] font-semibold text-[#191B22] mb-1">
+                Profil Tidak Ditemukan
+              </h2>
+              <p className="text-[14px] text-[#5A5E6B] max-w-sm mb-3">
+                {loadError}
+              </p>
+              {loggedUser && (
+                <div className="text-left bg-[#F5F7FB] border border-[#E2E6F0] rounded-[12px] p-3 text-[12px] text-[#5A5E6B]">
+                  <p className="mb-1">
+                    <strong>Email Login:</strong> {loggedUser.email || "-"}
+                  </p>
+                  <p className="font-mono text-[11px] break-all">
+                    <strong>UID Akun:</strong> {loggedUser.id || "-"}
+                  </p>
+                </div>
+              )}
+            </div>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => window.location.reload()}
+                className="px-4 py-2 border border-[#E2E6F0] text-[#191B22] text-[14px] font-semibold rounded-[12px] hover:bg-[#F5F7FB] transition-colors cursor-pointer"
+              >
+                Coba Muat Ulang
+              </button>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="px-5 py-2 bg-[#3366CC] text-white text-[14px] font-semibold rounded-[12px] hover:bg-[#2259BF] transition-colors cursor-pointer"
+              >
+                Keluar
+              </button>
+            </div>
+          </motion.div>
+        )}
+
+        {/* DATA LOADED */}
+        {!isLoading && !loadError && employee && (
+          <>
+            {/* ── KARTU HEADER PROFIL ── */}
+            <section
+              aria-label="Ringkasan Profil Karyawan"
+              className="relative overflow-hidden rounded-[24px] bg-[#3366CC] text-white shadow-[0_10px_30px_-8px_rgba(51,102,204,0.35)]"
+              style={{ padding: "32px" }}
+            >
+              {/* Pola Lengkung Halus */}
+              <svg
+                aria-hidden="true"
+                viewBox="0 0 1200 360"
+                preserveAspectRatio="none"
+                className="absolute inset-0 w-full h-full pointer-events-none"
+              >
+                <path
+                  d="M520,360 C720,220 920,280 1240,100 L1240,360 Z"
+                  fill="#002C70"
+                  fillOpacity="0.22"
+                />
+                <path
+                  d="M680,0 C860,120 1040,40 1240,160 L1240,0 Z"
+                  fill="#FFFFFF"
+                  fillOpacity="0.06"
+                />
+                <circle
+                  cx="1140"
+                  cy="80"
+                  r="130"
+                  fill="#FFFFFF"
+                  fillOpacity="0.05"
+                />
+              </svg>
+
+              <div className="relative z-10 flex flex-col gap-6 sm:gap-8">
+                {/* Baris Atas: Foto, Identitas, Status, Tombol Edit */}
+                <div className="flex flex-wrap items-center justify-between gap-6">
+                  <div className="flex flex-col sm:flex-row sm:items-center gap-5 sm:gap-6 min-w-0">
+                    <div className="relative w-24 h-24 sm:w-28 sm:h-28 rounded-full overflow-hidden border-4 border-white shadow-md bg-white/15 flex items-center justify-center shrink-0">
+                      {displayPhoto && !imageError ? (
+                        <Image
+                          src={displayPhoto}
+                          alt={displayName}
+                          fill
+                          sizes="112px"
+                          className="object-cover object-top"
+                          priority
+                          onError={() => setImageError(true)}
+                        />
+                      ) : (
+                        <span className="text-white text-3xl font-bold">
+                          {getInitials(displayName)}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex flex-col gap-2 min-w-0">
+                      <div className="flex flex-wrap items-center gap-3">
+                        <h1 className="text-[22px] sm:text-[24px] leading-8 font-bold tracking-[-0.25px] text-white">
+                          {displayName}
+                        </h1>
+                        <span
+                          role="status"
+                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#DCFCE7] text-[#14532D] text-[12px] font-semibold whitespace-nowrap"
+                        >
+                          <span
+                            className="w-2 h-2 rounded-full bg-[#15803D]"
+                            aria-hidden="true"
+                          />
+                          <span>{employee.status || "Aktif"}</span>
+                        </span>
+                      </div>
+
+                      <p className="text-[16px] leading-6 font-medium text-white tabular-nums">
+                        NIP. {employee.nip || "-"}
+                      </p>
+
+                      <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-white">
+                        <span className="inline-flex items-center gap-1.5 text-[14px] leading-5">
+                          <Briefcase size={16} aria-hidden="true" />
+                          <span>
+                            {employee.jabatan || employee.jenis_jabatan || "-"}
+                          </span>
+                        </span>
+                        <span className="inline-flex items-center gap-1.5 text-[14px] leading-5">
+                          <Building2 size={16} aria-hidden="true" />
+                          <span>
+                            {formatTimKerja(employee.tim_kerja)} — Pusbanglin
+                          </span>
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setEditModalOpen(true)}
+                    className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-[12px] bg-white text-[#3366CC] text-[14px] font-semibold hover:bg-[#EEF2FC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-colors duration-150 shadow-sm shrink-0 cursor-pointer"
+                    style={{ color: "#3366CC", backgroundColor: "#FFFFFF" }}
+                  >
+                    <Pencil size={16} aria-hidden="true" />
+                    <span>Edit Profil</span>
+                  </button>
+                </div>
+
+                {/* Empat Mini Statistik dalam Panel Transparan */}
+                <div
+                  className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 rounded-[16px] border border-white/20"
+                  style={{
+                    padding: "20px",
+                    backgroundColor: "rgba(25, 27, 34, 0.20)",
+                  }}
+                >
+                  <div className="flex items-center gap-3 lg:pr-3 lg:border-r lg:border-white/20">
+                    <div className="w-10 h-10 rounded-[12px] bg-white/15 flex items-center justify-center text-white shrink-0">
+                      <CalendarClock size={20} aria-hidden="true" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[12px] font-semibold tracking-[0.25px] text-white/90">
+                        Masa Kerja
+                      </p>
+                      <p className="text-[16px] leading-6 font-semibold text-white tabular-nums truncate">
+                        {masaKerja}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-3 lg:pr-3 lg:border-r lg:border-white/20">
+                    <div className="w-10 h-10 rounded-[12px] bg-white/15 flex items-center justify-center text-white shrink-0">
+                      <Award size={20} aria-hidden="true" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[12px] font-semibold tracking-[0.25px] text-white/90">
+                        Pangkat / Golongan
+                      </p>
+                      <p className="text-[16px] leading-6 font-semibold text-white truncate">
+                        {employee.pangkat_golongan || "-"}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-3 lg:pr-3 lg:border-r lg:border-white/20">
+                    <div className="w-10 h-10 rounded-[12px] bg-white/15 flex items-center justify-center text-white shrink-0">
+                      <CheckCircle2 size={20} aria-hidden="true" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[12px] font-semibold tracking-[0.25px] text-white/90">
+                        Kehadiran {latestAttendance ? `(${latestAttendance.attendance_year})` : "Tahun Ini"}
+                      </p>
+                      <p className="text-[16px] leading-6 font-semibold text-white tabular-nums truncate">
+                        {kehadiranStatLabel}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-[12px] bg-white/15 flex items-center justify-center text-white shrink-0">
+                      <GraduationCap size={20} aria-hidden="true" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[12px] font-semibold tracking-[0.25px] text-white/90">
+                        Jam Belajar Tahun Ini
+                      </p>
+                      <p className="text-[16px] leading-6 font-semibold text-white tabular-nums truncate">
+                        {jpInfo ? `${jpInfo.jp} Jam` : "-"}
+                      </p>
+                    </div>
                   </div>
                 </div>
               </div>
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                <SkeletonCard rows={6} />
-                <SkeletonCard rows={4} />
-              </div>
-            </>
-          )}
+            </section>
 
-          {/* State: Error */}
-          {!isLoading && loadError && (
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="bg-white rounded-2xl border border-red-200 shadow-sm p-8 flex flex-col items-center gap-4 text-center max-w-lg mx-auto w-full"
-            >
-              <div className="w-14 h-14 rounded-2xl bg-red-50 flex items-center justify-center">
-                <AlertCircle className="w-7 h-7 text-red-500" />
-              </div>
-              <div>
-                <h2 className="text-base font-bold text-slate-800 mb-1">Profil Tidak Ditemukan</h2>
-                <p className="text-sm text-slate-500 max-w-sm mb-3">{loadError}</p>
-
-                {loggedUser && (
-                  <div className="text-left bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-600 mb-2">
-                    <p className="mb-1"><strong>Email Login:</strong> {loggedUser.email || "-"}</p>
-                    <p className="mb-1 font-mono text-[11px] break-all"><strong>UID Akun:</strong> {loggedUser.id || "-"}</p>
-                    <p className="text-[11px] text-slate-400">
-                      Pastikan email login di atas sama dengan kolom <code>email</code> atau User ID sama dengan kolom <code>auth_user_id</code> pada baris pegawai Anda di database.
-                    </p>
-                  </div>
-                )}
-              </div>
-              <div className="flex gap-2">
-                <button
-                  onClick={() => window.location.reload()}
-                  className="px-4 py-2 border border-slate-300 text-slate-700 text-sm font-semibold rounded-xl hover:bg-slate-50 transition-colors"
-                >
-                  Coba Muat Ulang
-                </button>
-                <button
-                  onClick={() => router.push("/Homepage")}
-                  className="px-5 py-2 bg-[#3366CC] text-white text-sm font-semibold rounded-xl hover:bg-[#2952a3] transition-colors"
-                >
-                  Kembali ke Beranda
-                </button>
-              </div>
-            </motion.div>
-          )}
-
-          {/* State: Data loaded */}
-          {!isLoading && !loadError && employee && (
-            <>
-              {/* 1. HERO CARD */}
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.25 }}
-                className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6"
+            {/* ── BARIS 1: DATA PRIBADI & DATA KEPEGAWAIAN ── */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+              <ProfileCard
+                eyebrow="INFORMASI PERSONAL"
+                title="Data Pribadi"
+                icon={User}
               >
-                <div className="flex flex-col sm:flex-row gap-5">
-                  {/* Foto */}
-                  <div className="relative w-20 h-20 sm:w-24 sm:h-24 rounded-2xl overflow-hidden ring-2 ring-slate-200 bg-[#3366CC] flex items-center justify-center flex-shrink-0 self-start">
-                    {displayPhoto && !imageError ? (
-                      <Image
-                        src={displayPhoto}
-                        alt={displayName}
-                        fill
-                        sizes="96px"
-                        className="object-cover"
-                        priority
-                        onError={() => setImageError(true)}
+                <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <DetailField label="Nama Lengkap" value={displayName} />
+                  <DetailField label="NIK" value={employee.nomor_ktp} tabular />
+                  <DetailField
+                    label="Tempat / Tanggal Lahir"
+                    value={[
+                      employee.tempat_lahir,
+                      formatTanggalLahir(employee.tanggal_lahir),
+                    ]
+                      .filter((v) => v && v !== "-")
+                      .join(", ")}
+                  />
+                  <DetailField
+                    label="Jenis Kelamin"
+                    value={employee.jenis_kelamin}
+                  />
+                  <DetailField
+                    label="Pendidikan Terakhir"
+                    value={
+                      employee.jenjang_pendidikan
+                        ? `${employee.jenjang_pendidikan}${
+                            employee.jurusan_pendidikan
+                              ? ` – ${employee.jurusan_pendidikan}`
+                              : ""
+                          }`
+                        : null
+                    }
+                  />
+                  <DetailField
+                    label="No. Telepon"
+                    value={phoneDisplay}
+                    tabular
+                  />
+                  <DetailField
+                    label="Email"
+                    value={employee.email || loggedUser?.email}
+                    href={
+                      employee.email || loggedUser?.email
+                        ? `mailto:${employee.email || loggedUser?.email}`
+                        : undefined
+                    }
+                    className="sm:col-span-2"
+                  />
+                </dl>
+              </ProfileCard>
+
+              <ProfileCard
+                eyebrow="KEPEGAWAIAN"
+                title="Data Karyawan"
+                icon={Briefcase}
+              >
+                <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <DetailField label="NIP" value={employee.nip} tabular />
+                  <DetailField label="Jabatan" value={employee.jabatan} />
+                  <DetailField
+                    label="Jenis Jabatan"
+                    value={employee.jenis_jabatan}
+                  />
+                  <DetailField
+                    label="Status Kepegawaian"
+                    value={employee.status}
+                  />
+                  <DetailField
+                    label="Pangkat / Golongan"
+                    value={employee.pangkat_golongan}
+                  />
+                  <DetailField
+                    label="TMT Golongan"
+                    value={employee.tmt_golongan}
+                  />
+                  <DetailField
+                    label="TMT CPNS"
+                    value={formatIndonesianDate(employee.tmt_cpns)}
+                  />
+                  <DetailField
+                    label="Tim Kerja / Unit"
+                    value={formatTimKerja(employee.tim_kerja)}
+                    badge
+                  />
+                </dl>
+              </ProfileCard>
+            </div>
+
+            {/* ── BARIS 2: GAJI BERKALA (KGB) & KENAIKAN PANGKAT (KP) ── */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+              <ProfileCard
+                eyebrow="KOMPENSASI"
+                title="Gaji Berkala"
+                icon={CalendarDays}
+              >
+                {kgbInfo ? (
+                  <div className="space-y-6">
+                    <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <DetailField
+                        label="Kenaikan Terakhir"
+                        value={kgbInfo.tmtKgbTerakhirFormatted}
                       />
-                    ) : (
-                      <span className="text-white text-2xl font-bold">{getInitials(displayName)}</span>
+                      <DetailField
+                        label="Jadwal Berikutnya"
+                        value={kgbInfo.kgbSelanjutnyaFormatted}
+                      />
+                      <DetailField
+                        label="Masa Kerja Golongan"
+                        value={`${kgbInfo.mkgCurrentYears} Tahun`}
+                        tabular
+                      />
+                      <DetailField
+                        label="Status Usulan"
+                        value={kgbInfo.statusLabel}
+                        badge
+                      />
+                    </dl>
+
+                    <div className="pt-2">
+                      <div className="flex items-center justify-between text-[13px] mb-2">
+                        <span className="font-medium text-[#5A5E6B]">
+                          Progres Masa Kerja (Maks. 32 Tahun)
+                        </span>
+                        <span className="font-semibold text-[#3366CC] tabular-nums">
+                          {Math.round(kgbInfo.progressPercentage)}%
+                        </span>
+                      </div>
+                      <div className="w-full h-3 rounded-full bg-[#F0F2F8] overflow-hidden">
+                        <div
+                          className="h-full rounded-full bg-gradient-to-r from-[#1E429F] to-[#5B8DEF]"
+                          style={{
+                            width: `${Math.min(100, Math.max(0, kgbInfo.progressPercentage))}%`,
+                          }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="text-[14px] text-[#5A5E6B]">
+                    Data Gaji Berkala belum dapat dihitung.
+                  </p>
+                )}
+              </ProfileCard>
+
+              <ProfileCard
+                eyebrow="JENJANG KARIER"
+                title="Kenaikan Pangkat"
+                icon={TrendingUp}
+              >
+                {kpInfo ? (
+                  <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <DetailField
+                      label="Pangkat Saat Ini"
+                      value={employee.pangkat_golongan}
+                    />
+                    <DetailField
+                      label="TMT Pangkat"
+                      value={kpInfo.tmtGolonganTerakhirFormatted}
+                    />
+                    <DetailField
+                      label="Status"
+                      value={kpInfo.statusBadge.label}
+                      badge
+                    />
+                    {kpInfo.pelaksanaData && (
+                      <>
+                        <DetailField
+                          label="Target Berikutnya"
+                          value={kpInfo.pelaksanaData.kpSelanjutnyaFormatted}
+                        />
+                        <DetailField
+                          label="Sisa Waktu"
+                          value={kpInfo.pelaksanaData.sisaWaktu?.text || "-"}
+                        />
+                        <DetailField
+                          label="Periode BKN Terdekat"
+                          value={kpInfo.pelaksanaData.periodeBknTerdekat}
+                        />
+                      </>
                     )}
-                    <div className="absolute bottom-1 right-1 w-3 h-3 bg-emerald-500 rounded-full ring-2 ring-white" />
-                  </div>
+                    {kpInfo.pointData && (
+                      <>
+                        <DetailField
+                          label="Jenjang Jabatan"
+                          value={kpInfo.pointData.jenjangJabatan}
+                        />
+                        <DetailField
+                          label="Point Saat Ini / Target"
+                          value={`${kpInfo.pointData.currentPoint} / ${kpInfo.pointData.targetPoint} pt`}
+                          tabular
+                        />
+                        <DetailField
+                          label="Kekurangan Point"
+                          value={`${kpInfo.pointData.sisaPoint} pt`}
+                          tabular
+                        />
+                      </>
+                    )}
+                  </dl>
+                ) : (
+                  <p className="text-[14px] text-[#5A5E6B]">
+                    Data Kenaikan Pangkat belum dapat dihitung.
+                  </p>
+                )}
+              </ProfileCard>
+            </div>
 
-                  {/* Info utama */}
-                  <div className="flex-1 min-w-0">
-                    <div className="flex flex-wrap gap-1.5 mb-2">
-                      {employee.status && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block" />
-                          {employee.status}
-                        </span>
-                      )}
-                      {employee.jenis_jabatan && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700 border border-slate-200">
-                          {employee.jenis_jabatan}
-                        </span>
-                      )}
-                      {employee.pangkat_golongan && (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">
-                          Golongan {employee.pangkat_golongan}
-                        </span>
-                      )}
-                    </div>
-                    <h2 className="text-xl sm:text-2xl font-bold text-[#0D1B2E] tracking-tight leading-tight">
-                      {displayName}
-                    </h2>
-                    <p className="text-sm font-semibold text-[#3366CC] mt-0.5">
-                      {employee.jabatan || employee.jenis_jabatan || "-"}
-                    </p>
-                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2.5 text-xs text-slate-500">
-                      {employee.nip && (
-                        <span className="flex items-center gap-1">
-                          <span className="font-semibold text-slate-700">NIP:</span>
-                          <span className="font-mono">{employee.nip}</span>
-                        </span>
-                      )}
-                      {employee.tim_kerja && (
-                        <>
-                          <span className="hidden sm:inline text-slate-300">·</span>
-                          <span className="flex items-center gap-1">
-                            <Briefcase className="w-3.5 h-3.5 text-slate-400" />
-                            {formatTimKerja(employee.tim_kerja)}
-                          </span>
-                        </>
-                      )}
-                    </div>
-                  </div>
+            {/* ── BARIS 3: JAM BELAJAR (JP) & PENSIUN ── */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+              <ProfileCard
+                eyebrow="PENGEMBANGAN KOMPETENSI"
+                title="Jam Belajar"
+                icon={GraduationCap}
+              >
+                {jpInfo ? (
+                  <div className="space-y-5">
+                    <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <DetailField
+                        label="Total Jam Tahun Ini"
+                        value={`${jpInfo.jp} Jam`}
+                        tabular
+                      />
+                      <DetailField
+                        label="Target Tahunan"
+                        value={
+                          jpInfo.jpTarget === null
+                            ? "Tidak Diwajibkan"
+                            : jpInfo.jpTarget === 0
+                            ? jpInfo.statusLabel
+                            : `${jpInfo.jpTarget} Jam`
+                        }
+                        tabular
+                      />
+                      <div className="sm:col-span-2 rounded-[14px] bg-[#F5F7FD] border border-[#E6EBF7] px-4 py-3">
+                        <dt className="text-[12px] font-semibold tracking-[0.25px] text-[#686F7D] mb-1">
+                          Status Capaian
+                        </dt>
+                        <dd className="mt-0.5">
+                          {jpInfo.jpStatus === "melampaui" && (
+                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#DCFCE7] text-[#14532D] text-[12px] font-semibold whitespace-nowrap">
+                              <CheckCircle2 size={14} />
+                              Sudah Melampaui
+                            </span>
+                          )}
+                          {jpInfo.jpStatus === "belum" && (
+                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-50 text-rose-700 text-[12px] font-semibold whitespace-nowrap">
+                              <XCircle size={14} />
+                              Belum Melampaui
+                            </span>
+                          )}
+                          {(jpInfo.jpStatus === "tubel" ||
+                            jpInfo.jpStatus === "cltn") && (
+                            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 text-amber-700 text-[12px] font-semibold whitespace-nowrap">
+                              <AlertTriangle size={14} />
+                              {jpInfo.statusLabel}
+                            </span>
+                          )}
+                          {jpInfo.jpStatus === "tidak_ikut" && (
+                            <span className="inline-flex items-center px-3 py-1 rounded-full bg-[#F0F2F8] text-[#5A5E6B] text-[12px] font-semibold whitespace-nowrap">
+                              {jpInfo.statusLabel}
+                            </span>
+                          )}
+                        </dd>
+                      </div>
+                    </dl>
 
-                  {/* Stat kanan */}
-                  <div className="flex sm:flex-col gap-6 sm:gap-4 sm:items-end sm:text-right shrink-0 border-t sm:border-t-0 sm:border-l border-slate-100 pt-4 sm:pt-0 sm:pl-6">
-                    <div>
-                      <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Masa Kerja</p>
-                      <p className="text-2xl font-bold text-[#0D1B2E] leading-tight">{masaKerja}</p>
-                      <p className="text-[11px] text-slate-500">{tmtSejak}</p>
-                    </div>
-                    {employee.pangkat_golongan && (
-                      <div>
-                        <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wide">Pangkat / Gol.</p>
-                        <p className="text-xl font-bold text-[#3366CC] leading-tight">{employee.pangkat_golongan}</p>
-                        <p className="text-[11px] text-slate-500">
-                          {employee.tmt_golongan ? `TMT: ${employee.tmt_golongan}` : "Golongan Aktif"}
+                    {jpInfo.sedangProses && (
+                      <div className="p-4 rounded-[16px] bg-amber-50 border border-amber-200 text-amber-800 text-[13px]">
+                        <div className="font-semibold flex items-center gap-1.5 mb-0.5 text-amber-900">
+                          <Clock size={14} />
+                          Sedang Proses
+                        </div>
+                        <p>
+                          {jpInfo.keteranganProses ||
+                            "Pelatihan/kursus masih berlangsung."}
                         </p>
                       </div>
                     )}
                   </div>
-                </div>
-              </motion.div>
-
-              {/* 2. TWO-COLUMN GRID */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-
-                {/* LEFT */}
-                <div className="flex flex-col gap-5">
-
-                  {/* Informasi Pribadi & Kontak */}
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.25, delay: 0.05 }}
-                    className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden"
-                  >
-                    <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
-                      <h3 className="text-sm font-bold text-[#0D1B2E]">Informasi Pribadi &amp; Kontak</h3>
-                    </div>
-                    <div className="p-5 grid grid-cols-2 gap-4 text-xs">
-                      {employee.nomor_ktp && (
-                        <div>
-                          <p className="text-slate-400 font-medium mb-0.5 flex items-center gap-1">
-                            <CreditCard className="w-3 h-3" />
-                            Nomor Induk Kependudukan (NIK)
-                          </p>
-                          <p className="font-bold font-mono text-slate-800">{employee.nomor_ktp}</p>
-                        </div>
-                      )}
-                      {(employee.tempat_lahir || employee.tanggal_lahir) && (
-                        <div>
-                          <p className="text-slate-400 font-medium mb-0.5">Tempat, Tanggal Lahir</p>
-                          <p className="font-bold text-slate-800">
-                            {[employee.tempat_lahir, formatTanggalLahir(employee.tanggal_lahir)]
-                              .filter(Boolean)
-                              .join(", ")}
-                          </p>
-                        </div>
-                      )}
-                      {employee.jenis_kelamin && (
-                        <div>
-                          <p className="text-slate-400 font-medium mb-0.5">Jenis Kelamin</p>
-                          <p className="font-bold text-slate-800">{employee.jenis_kelamin}</p>
-                        </div>
-                      )}
-                      {employee.email && (
-                        <div>
-                          <p className="text-slate-400 font-medium mb-0.5 flex items-center gap-1">
-                            <Mail className="w-3 h-3" />
-                            Email
-                          </p>
-                          <a
-                            href={"mailto:" + employee.email}
-                            className="font-semibold text-[#3366CC] hover:underline break-all"
-                          >
-                            {employee.email}
-                          </a>
-                        </div>
-                      )}
-                      {employee.nomor_ponsel && (
-                        <div>
-                          <p className="text-slate-400 font-medium mb-0.5 flex items-center gap-1">
-                            <Phone className="w-3 h-3" />
-                            Nomor HP / WhatsApp
-                          </p>
-                          <p className="font-bold text-slate-800">
-                            {employee.nomor_ponsel.trim().startsWith("8")
-                              ? "0" + employee.nomor_ponsel.trim()
-                              : employee.nomor_ponsel}
-                          </p>
-                        </div>
-                      )}
-
-                      {/* Jika tidak ada field kontak sama sekali */}
-                      {!employee.nomor_ktp &&
-                        !employee.tempat_lahir &&
-                        !employee.tanggal_lahir &&
-                        !employee.jenis_kelamin &&
-                        !employee.email &&
-                        !employee.nomor_ponsel && (
-                          <div className="col-span-2 text-center py-4 text-slate-400 text-xs">
-                            Data pribadi belum diisi. Hubungi administrator.
-                          </div>
-                        )}
-                    </div>
-                  </motion.div>
-
-                  {/* Riwayat Pendidikan */}
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.25, delay: 0.1 }}
-                    className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden"
-                  >
-                    <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
-                      <h3 className="text-sm font-bold text-[#0D1B2E]">Riwayat Pendidikan</h3>
-                    </div>
-                    <div className="p-5 flex flex-col gap-3 text-xs">
-                      {employee.jenjang_pendidikan ? (
-                        <div className="flex items-start gap-3.5 p-4 rounded-xl bg-slate-50 border border-slate-100">
-                          <div className="w-9 h-9 rounded-xl bg-[#3366CC] text-white flex items-center justify-center font-bold text-[11px] flex-shrink-0 uppercase">
-                            {employee.jenjang_pendidikan.substring(0, 2)}
-                          </div>
-                          <div className="flex-1 min-w-0">
-                            <p className="text-xs font-bold text-slate-900 leading-snug">
-                              {employee.jenjang_pendidikan}
-                              {employee.jurusan_pendidikan ? ` – ${employee.jurusan_pendidikan}` : ""}
-                            </p>
-                            {employee.jurusan_pendidikan && (
-                              <p className="text-[11px] text-slate-500 mt-0.5">
-                                Jurusan: <strong className="text-slate-700">{employee.jurusan_pendidikan}</strong>
-                              </p>
-                            )}
-                          </div>
-                        </div>
-                      ) : (
-                        <div className="text-center py-4 text-slate-400">
-                          Data pendidikan belum tersedia.
-                        </div>
-                      )}
-                    </div>
-                  </motion.div>
-                </div>
-
-                {/* RIGHT */}
-                <div className="flex flex-col gap-5">
-
-                  {/* Kepangkatan & Jabatan */}
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.25, delay: 0.07 }}
-                    className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden"
-                  >
-                    <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
-                      <h3 className="text-sm font-bold text-[#0D1B2E]">Kepangkatan &amp; Jabatan</h3>
-                    </div>
-                    <div className="p-5 flex flex-col gap-4 text-xs">
-                      <div className="grid grid-cols-2 gap-y-4 gap-x-6">
-                        <InfoRow label="Jabatan" value={employee.jabatan} />
-                        <InfoRow label="Jenis Jabatan" value={employee.jenis_jabatan} />
-                        <InfoRow label="Pangkat / Golongan" value={employee.pangkat_golongan} />
-                        <InfoRow label="TMT Golongan" value={employee.tmt_golongan} />
-                        <InfoRow label="TMT CPNS" value={formatIndonesianDate(employee.tmt_cpns)} />
-                        <InfoRow label="TMT KGB Terakhir" value={formatIndonesianDate(employee.tmt_kgb_terakhir)} />
-                        <InfoRow label="KGB Selanjutnya" value={formatIndonesianDate(employee.kgb_selanjutnya)} />
-                        <InfoRow label="Tim Kerja / Unit" value={formatTimKerja(employee.tim_kerja)} />
-                        <InfoRow label="Status Kepegawaian" value={employee.status} />
-                      </div>
-                    </div>
-                  </motion.div>
-
-                  {/* Identitas Kepegawaian */}
-                  <motion.div
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ duration: 0.25, delay: 0.12 }}
-                    className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden"
-                  >
-                    <div className="px-5 py-4 border-b border-slate-100">
-                      <h3 className="text-sm font-bold text-[#0D1B2E]">Identitas Kepegawaian</h3>
-                    </div>
-                    <div className="p-5 flex flex-col gap-4 text-xs">
-                      <div className="grid grid-cols-2 gap-y-4 gap-x-6">
-                        <div className="col-span-2">
-                          <p className="text-slate-400 font-medium mb-0.5">NIP (Nomor Induk Pegawai)</p>
-                          <p className="font-bold font-mono text-slate-800 text-sm">{employee.nip || "-"}</p>
-                        </div>
-                        <InfoRow label="Nama Lengkap" value={employee.nama_lengkap} />
-                        <InfoRow label="Nama (Pendek)" value={employee.nama} />
-                      </div>
-
-                      {/* Link ke Berkas */}
-                      <div className="mt-2 pt-3 border-t border-slate-100">
-                        <Link
-                          href="/Homepage/berkas"
-                          className="inline-flex items-center gap-1.5 text-[#3366CC] text-xs font-semibold hover:underline"
-                        >
-                          <FileText className="w-3.5 h-3.5" />
-                          Kelola Berkas Kepegawaian
-                          <ChevronRight className="w-3 h-3" />
-                        </Link>
-                      </div>
-                    </div>
-                  </motion.div>
-                </div>
-              </div>
-
-              {/* 3. JAM BELAJAR (JP) & ESTIMASI PENSIUN */}
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-                {/* JAM BELAJAR (JP) */}
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.25, delay: 0.14 }}
-                  className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden"
-                >
-                  <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
-                    <div className="flex items-center gap-2">
-                      <GraduationCap className="w-4 h-4 text-[#3366CC]" />
-                      <h3 className="text-sm font-bold text-[#0D1B2E]">Jam Belajar (JP) Pengembangan Kompetensi</h3>
-                    </div>
-                  </div>
-                  <div className="p-5 text-xs">
-                    {jpInfo ? (
-                      <div className="space-y-4">
-                        <div className="flex items-center justify-between gap-4 p-4 rounded-xl bg-slate-50 border border-slate-100">
-                          <div>
-                            <p className="text-slate-400 font-medium mb-0.5">Total Jam Pelajaran (2026)</p>
-                            <p className="text-2xl font-extrabold text-[#0D1B2E]">
-                              {jpInfo.jp} <span className="text-sm font-bold text-slate-500">JP</span>
-                            </p>
-                            <p className="text-[11px] text-slate-500 mt-0.5">
-                              {jpInfo.jpTarget === null
-                                ? "PPPK Paruh Waktu (Tidak Diwajibkan)"
-                                : jpInfo.jpTarget === 0
-                                ? `Status Khusus (${jpInfo.statusLabel})`
-                                : `Target Minimal: ${jpInfo.jpTarget} JP / tahun`}
-                            </p>
-                          </div>
-
-                          <div className="text-right">
-                            {jpInfo.jpStatus === "melampaui" && (
-                              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
-                                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                                Sudah Melampaui
-                              </span>
-                            )}
-                            {jpInfo.jpStatus === "belum" && (
-                              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-rose-50 text-rose-700 border border-rose-200">
-                                <XCircle className="w-3.5 h-3.5 text-rose-600" />
-                                Belum Melampaui
-                              </span>
-                            )}
-                            {(jpInfo.jpStatus === "tubel" || jpInfo.jpStatus === "cltn") && (
-                              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-50 text-amber-700 border border-amber-200">
-                                <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
-                                {jpInfo.statusLabel}
-                              </span>
-                            )}
-                            {jpInfo.jpStatus === "tidak_ikut" && (
-                              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">
-                                {jpInfo.statusLabel}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-
-                        {jpInfo.sedangProses && (
-                          <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800">
-                            <div className="font-bold flex items-center gap-1.5 mb-0.5 text-amber-900">
-                              <Clock className="w-3.5 h-3.5" />
-                              Sedang Proses
-                            </div>
-                            <p className="text-[11px] leading-relaxed">
-                              {jpInfo.keteranganProses || "Pelatihan/kursus masih berlangsung."}
-                            </p>
-                          </div>
-                        )}
-                      </div>
-                    ) : (
-                      <div className="text-center py-6 text-slate-400">
-                        Data Jam Pelajaran (JP) belum tercatat untuk pegawai ini.
-                      </div>
-                    )}
-                  </div>
-                </motion.div>
-
-                {/* ESTIMASI PENSIUN */}
-                <motion.div
-                  initial={{ opacity: 0, y: 10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.25, delay: 0.16 }}
-                  className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden"
-                >
-                  <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
-                    <div className="flex items-center gap-2">
-                      <CalendarClock className="w-4 h-4 text-[#3366CC]" />
-                      <h3 className="text-sm font-bold text-[#0D1B2E]">Estimasi Batas Usia Pensiun (BUP)</h3>
-                    </div>
-                    {pensionInfo && (
-                      <span
-                        className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
-                          pensionInfo.status === "sudah_pensiun"
-                            ? "bg-rose-50 text-rose-700 border-rose-200"
-                            : pensionInfo.status === "kritis"
-                            ? "bg-orange-50 text-orange-700 border-orange-200"
-                            : pensionInfo.status === "waspada"
-                            ? "bg-amber-50 text-amber-700 border-amber-200"
-                            : pensionInfo.status === "aktif"
-                            ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                            : "bg-slate-100 text-slate-600 border-slate-200"
-                        }`}
-                      >
-                        {pensionInfo.statusLabel}
-                      </span>
-                    )}
-                  </div>
-                  <div className="p-5 text-xs">
-                    {pensionInfo ? (
-                      <div className="grid grid-cols-2 gap-y-4 gap-x-6">
-                        <InfoRow label="Batas Usia Pensiun (BUP)" value={`${pensionInfo.bup} Tahun (${pensionInfo.kategori})`} />
-                        <InfoRow label="TMT Pensiun" value={pensionInfo.tmtPensiunFormatted} />
-                        <InfoRow label="Usia Saat Ini" value={pensionInfo.currentAge?.text || "-"} />
-                        <InfoRow
-                          label="Sisa Masa Menuju Pensiun"
-                          value={pensionInfo.remainingTime ? pensionInfo.remainingTime.text : "-"}
-                        />
-                        <div className="col-span-2 pt-2 border-t border-slate-100 text-[11px] text-slate-500">
-                          <strong>Dasar Ketentuan:</strong> {pensionInfo.dasarAturan}
-                        </div>
-                      </div>
-                    ) : (
-                      <div className="text-center py-6 text-slate-400">
-                        Data pensiun belum dapat dihitung.
-                      </div>
-                    )}
-                  </div>
-                </motion.div>
-              </div>
-
-              {/* 4. REKAP KEHADIRAN PRIBADI */}
-              <motion.div
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.25, delay: 0.18 }}
-                className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden"
-              >
-                <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
-                  <div className="flex items-center gap-2">
-                    <ClipboardCheck className="w-4 h-4 text-[#3366CC]" />
-                    <h3 className="text-sm font-bold text-[#0D1B2E]">Rekap Kehadiran</h3>
-                  </div>
-                  <span className="text-[11px] text-slate-400 font-medium">
-                    Data kehadiran pribadi Anda
-                  </span>
-                </div>
-
-                {attendanceSummaries.length > 0 ? (
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left text-xs border-collapse">
-                      <thead>
-                        <tr className="bg-slate-50 border-b border-slate-200 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                          <th className="py-3 px-4">Tahun</th>
-                          <th className="py-3 px-4 text-center">Alpha</th>
-                          <th className="py-3 px-4 text-center">Terlambat</th>
-                          <th className="py-3 px-4 text-center">Pulang Awal</th>
-                          <th className="py-3 px-4 text-center">Lupa Absen Datang</th>
-                          <th className="py-3 px-4 text-center">Lupa Absen Pulang</th>
-                          <th className="py-3 px-4 text-center">Ekuivalen Lupa Absen</th>
-                          <th className="py-3 px-4 text-center">Total Alpha Ekuivalen</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-100">
-                        {attendanceSummaries.map((att) => {
-                          const eqForgot = Math.trunc(Number(att.forgotten_attendance_alpha_days) || 0);
-                          const totalEq = Math.trunc(Number(att.total_alpha_equivalent_days) || 0);
-                          return (
-                            <tr key={`${att.employee_id}-${att.attendance_year}`} className="hover:bg-slate-50/70">
-                              <td className="py-3 px-4 font-bold text-slate-800">{att.attendance_year}</td>
-                              <td className="py-3 px-4 text-center font-semibold text-slate-700">{att.alpha_days} hari</td>
-                              <td className="py-3 px-4 text-center text-slate-700">{att.late_minutes} mnt</td>
-                              <td className="py-3 px-4 text-center text-slate-700">{att.early_leave_minutes} mnt</td>
-                              <td className="py-3 px-4 text-center text-slate-700">{att.forgot_clock_in_count}x</td>
-                              <td className="py-3 px-4 text-center text-slate-700">{att.forgot_clock_out_count}x</td>
-                              <td className="py-3 px-4 text-center font-semibold text-slate-700">{eqForgot} hari</td>
-                              <td className="py-3 px-4 text-center">
-                                <span
-                                  className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-bold ${
-                                    totalEq === 0
-                                      ? "bg-emerald-50 text-emerald-700 border border-emerald-200"
-                                      : totalEq >= 5
-                                      ? "bg-rose-50 text-rose-700 border border-rose-200"
-                                      : "bg-amber-50 text-amber-700 border border-amber-200"
-                                  }`}
-                                >
-                                  {totalEq} hari
-                                </span>
-                              </td>
-                            </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
                 ) : (
-                  <div className="p-6 text-center text-xs text-slate-400">
-                    Belum ada catatan rekap kehadiran untuk pegawai ini.
-                  </div>
+                  <p className="text-[14px] text-[#5A5E6B]">
+                    Data Jam Belajar (JP) belum tercatat untuk pegawai ini.
+                  </p>
                 )}
-              </motion.div>
+              </ProfileCard>
 
-              {/* Tombol Keluar Akun — di bagian paling bawah */}
-              <div className="pt-4 pb-8 flex items-center justify-end border-t border-slate-200">
+              <ProfileCard
+                eyebrow="ESTIMASI PURNA TUGAS"
+                title="Pensiun"
+                icon={CalendarClock}
+              >
+                {pensionInfo ? (
+                  <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <DetailField
+                      label="Batas Usia Pensiun"
+                      value={`${pensionInfo.bup} Tahun (${pensionInfo.kategori})`}
+                      tabular
+                    />
+                    <DetailField
+                      label="Perkiraan Tanggal Pensiun"
+                      value={pensionInfo.tmtPensiunFormatted}
+                    />
+                    <DetailField
+                      label="Usia Saat Ini"
+                      value={pensionInfo.currentAge?.text || "-"}
+                      tabular
+                    />
+                    <DetailField
+                      label="Sisa Masa Bakti"
+                      value={pensionInfo.remainingTime?.text || "-"}
+                      tabular
+                    />
+                    <DetailField
+                      label="Status"
+                      value={pensionInfo.statusLabel}
+                      badge
+                      className="sm:col-span-2"
+                    />
+                  </dl>
+                ) : (
+                  <p className="text-[14px] text-[#5A5E6B]">
+                    Data pensiun belum dapat dihitung.
+                  </p>
+                )}
+              </ProfileCard>
+            </div>
+
+            {/* ── BARIS 4: REKAP KEHADIRAN ── */}
+            <ProfileCard
+              eyebrow="PRESENSI PRIBADI"
+              title="Rekap Kehadiran"
+              icon={ClipboardCheck}
+            >
+              {attendanceSummaries.length > 0 ? (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-[13px] border-collapse min-w-[700px]">
+                    <thead>
+                      <tr className="bg-[#E4ECFC] border-y border-[#D5DDF0] text-[12px] font-semibold text-[#1E429F] uppercase tracking-wider">
+                        <th className="py-3 px-4">Tahun</th>
+                        <th className="py-3 px-4 text-center">Alpha</th>
+                        <th className="py-3 px-4 text-center">Terlambat</th>
+                        <th className="py-3 px-4 text-center">Pulang Awal</th>
+                        <th className="py-3 px-4 text-center">Lupa Datang</th>
+                        <th className="py-3 px-4 text-center">Lupa Pulang</th>
+                        <th className="py-3 px-4 text-center">Ek. Lupa Absen</th>
+                        <th className="py-3 px-4 text-center">Total Alpha Ek.</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[#E2E6F0]">
+                      {attendanceSummaries.map((att) => {
+                        const eqForgot = Math.trunc(
+                          Number(att.forgotten_attendance_alpha_days) || 0
+                        );
+                        const totalEq = Math.trunc(
+                          Number(att.total_alpha_equivalent_days) || 0
+                        );
+                        return (
+                          <tr
+                            key={`${att.employee_id}-${att.attendance_year}`}
+                            className="even:bg-[#F8FAFF] hover:bg-[#EEF2FC] transition-colors"
+                          >
+                            <td className="py-3.5 px-4 font-semibold text-[#191B22] tabular-nums">
+                              {att.attendance_year}
+                            </td>
+                            <td className="py-3.5 px-4 text-center tabular-nums">
+                              {att.alpha_days} hari
+                            </td>
+                            <td className="py-3.5 px-4 text-center tabular-nums">
+                              {att.late_minutes} mnt
+                            </td>
+                            <td className="py-3.5 px-4 text-center tabular-nums">
+                              {att.early_leave_minutes} mnt
+                            </td>
+                            <td className="py-3.5 px-4 text-center tabular-nums">
+                              {att.forgot_clock_in_count}x
+                            </td>
+                            <td className="py-3.5 px-4 text-center tabular-nums">
+                              {att.forgot_clock_out_count}x
+                            </td>
+                            <td className="py-3.5 px-4 text-center font-medium tabular-nums">
+                              {eqForgot} hari
+                            </td>
+                            <td className="py-3.5 px-4 text-center">
+                              <span
+                                className={`inline-block whitespace-nowrap px-3 py-0.5 rounded-full text-[12px] font-semibold ${
+                                  totalEq === 0
+                                    ? "bg-[#DCFCE7] text-[#14532D]"
+                                    : totalEq >= 5
+                                    ? "bg-rose-50 text-rose-700"
+                                    : "bg-amber-50 text-amber-700"
+                                }`}
+                              >
+                                {totalEq} hari
+                              </span>
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <p className="text-[14px] text-[#5A5E6B] py-4">
+                  Belum ada catatan rekap kehadiran untuk pegawai ini.
+                </p>
+              )}
+            </ProfileCard>
+          </>
+        )}
+      </main>
+
+      {/* ── MODAL EDIT PROFIL ── */}
+      <AnimatePresence>
+        {editModalOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#191B22]/40 backdrop-blur-xs"
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setEditModalOpen(false);
+            }}
+          >
+            <motion.div
+              initial={{ opacity: 0, scale: 0.96, y: 8 }}
+              animate={{ opacity: 1, scale: 1, y: 0 }}
+              exit={{ opacity: 0, scale: 0.96, y: 8 }}
+              className="bg-white rounded-[24px] shadow-[0_12px_32px_-4px_rgba(25,27,34,0.16)] border border-[#E2E6F0] max-w-md w-full p-6 space-y-4"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h3 className="text-[18px] font-semibold text-[#191B22]">
+                    Perbarui Data Profil
+                  </h3>
+                  <p className="text-[13px] text-[#5A5E6B] mt-0.5">
+                    Perubahan data kepegawaian dikelola oleh administrator.
+                  </p>
+                </div>
                 <button
                   type="button"
-                  onClick={handleLogout}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl text-sm font-semibold text-white bg-red-600 hover:bg-red-700 active:bg-red-800 shadow-sm transition-all"
+                  onClick={() => setEditModalOpen(false)}
+                  className="p-1.5 rounded-[12px] text-[#686F7D] hover:text-[#191B22] hover:bg-[#F0F2F8] cursor-pointer"
                 >
-                  <LogOut className="w-4 h-4" />
-                  Keluar dari Akun
+                  <X size={18} />
                 </button>
               </div>
-            </>
-          )}
-
-        </main>
+              <p className="text-[13px] text-[#5A5E6B] leading-relaxed bg-[#F5F7FB] border border-[#E2E6F0] rounded-[16px] p-4">
+                Jika terdapat data pribadi, jabatan, golongan, atau NIP yang perlu diperbarui, silakan hubungi bagian Kepegawaian (Admin) Pusbanglin. Untuk mengelola berkas seperti KTP, KK, atau Ijazah, buka halaman <strong>Kelola Berkas</strong>.
+              </p>
+              <div className="flex justify-end gap-2 pt-2">
+                <Link
+                  href="/Homepage/berkas"
+                  onClick={() => setEditModalOpen(false)}
+                  className="px-4 py-2 rounded-[12px] text-[13px] font-semibold text-[#1E429F] bg-[#EEF2FC] hover:bg-[#D9E2FF] transition-colors"
+                >
+                  Kelola Berkas
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setEditModalOpen(false)}
+                  className="px-4 py-2 rounded-[12px] text-[13px] font-semibold text-white bg-[#3366CC] hover:bg-[#2259BF] transition-colors cursor-pointer"
+                >
+                  Mengerti
+                </button>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }
