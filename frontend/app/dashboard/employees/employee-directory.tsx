@@ -14,6 +14,10 @@ import {
   RefreshCw,
   Users,
   UserCheck,
+  UserPlus,
+  User,
+  Briefcase,
+  Award,
   FileText,
   GraduationCap,
 } from "lucide-react";
@@ -1628,7 +1632,7 @@ export default function EmployeeDirectory() {
       ========================= */}
       {isProfileOpen && (
         <div
-          className="employee-profile-backdrop"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#0F172A]/45 backdrop-blur-xs"
           onMouseDown={(event) => {
             if (
               event.target ===
@@ -1641,214 +1645,211 @@ export default function EmployeeDirectory() {
           <section
             aria-labelledby="employee-profile-title"
             aria-modal="true"
-            className="employee-profile-dialog"
+            className="w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden rounded-2xl bg-white border border-[#D5DDF0] shadow-2xl"
             role="dialog"
           >
-            <header className="employee-profile-header">
-              <div className="employee-profile-identity">
-                <EmployeeProfileAvatar employee={selectedProfile} />
+            {/* Header Tetap */}
+            <header className="shrink-0 bg-gradient-to-r from-[#1E429F] to-[#3366CC] text-white px-5 sm:px-6 py-4 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div className="shrink-0 rounded-full ring-2 ring-white/40 overflow-hidden bg-white/15">
+                  <EmployeeProfileAvatar employee={selectedProfile} />
+                </div>
 
-                <div>
-                  <p className="eyebrow">
-                    Data pegawai
+                <div className="min-w-0">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.8px] text-white/75 leading-tight">
+                    Data Pegawai
                   </p>
 
-                  <h2 id="employee-profile-title">
+                  <h2
+                    id="employee-profile-title"
+                    className="text-base sm:text-lg font-bold leading-tight truncate mt-0.5"
+                  >
                     {selectedProfile?.nama_lengkap ||
                       selectedProfile?.nama ||
                       "Profil Karyawan"}
                   </h2>
 
-                  {/* Jabatan di bawah nama */}
                   {selectedProfile?.jabatan && (
-                    <p
-                      style={{
-                        margin: "4px 0 0",
-                        fontSize: "0.82rem",
-                        fontWeight: 500,
-                        opacity: 0.75,
-                        lineHeight: 1.4,
-                      }}
-                    >
-                      {selectedProfile.jabatan}
+                    <div className="flex flex-wrap items-center gap-2 mt-1">
+                      <span className="text-xs font-medium text-white/90 leading-snug">
+                        {selectedProfile.jabatan}
+                      </span>
                       {selectedProfile.jenis_jabatan && (
-                        <span
-                          style={{
-                            marginLeft: "6px",
-                            fontSize: "0.72rem",
-                            fontWeight: 600,
-                            padding: "1px 6px",
-                            borderRadius: "999px",
-                            background: "rgba(99,102,241,0.12)",
-                            color: "#6366f1",
-                            verticalAlign: "middle",
-                          }}
-                        >
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white/15 text-white border border-white/25 whitespace-nowrap">
                           {selectedProfile.jenis_jabatan}
                         </span>
                       )}
-                    </p>
+                    </div>
                   )}
                 </div>
               </div>
 
               <button
                 aria-label="Tutup profil"
-                className="employee-profile-close"
+                className="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors shrink-0 cursor-pointer"
                 onClick={() =>
                   setIsProfileOpen(false)
                 }
                 type="button"
               >
-                <X size={19} />
+                <X size={18} />
               </button>
             </header>
 
-            {profileError && (
-              <p
-                className="employee-profile-message"
-                role="alert"
-              >
-                {profileError}
-              </p>
-            )}
+            {/* Isi Scrollable */}
+            <div className="flex-1 overflow-y-auto bg-[#F5F7FB] p-4 sm:p-5 space-y-4">
+              {profileError && (
+                <p
+                  className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700"
+                  role="alert"
+                >
+                  {profileError}
+                </p>
+              )}
 
-            {selectedProfile && (
-              <dl className="employee-profile-fields">
-                <div>
-                  <dt>NIP</dt>
-                  <dd>
-                    {selectedProfile.nip || "—"}
-                  </dd>
-                </div>
-
-                <div>
-                  <dt>Email</dt>
-                  <dd>
-                    {selectedProfile.email || "—"}
-                  </dd>
-                </div>
-
-                <div>
-                  <dt>Status</dt>
-                  <dd>
-                    {parseStatusAndKeterangan(selectedProfile.status, selectedProfile.keterangan).status || "—"}
-                  </dd>
-                </div>
-
-                <div>
-                  <dt>Keterangan</dt>
-                  <dd>
-                    <span
-                      className={`keterangan-badge ${getKeteranganBadgeClass(
-                        parseStatusAndKeterangan(
-                          selectedProfile.status,
-                          selectedProfile.keterangan,
-                        ).keterangan,
-                      )}`}
+              {selectedProfile && (() => {
+                const statusInfo = parseStatusAndKeterangan(
+                  selectedProfile.status,
+                  selectedProfile.keterangan,
+                );
+                const ketText = statusInfo.keterangan || "Aktif";
+                const infoBox = (
+                  label: string,
+                  value: React.ReactNode,
+                  spanClass = "",
+                  tabular = false,
+                ) => (
+                  <div
+                    className={`rounded-[10px] bg-[#F5F7FD] border border-[#E6EBF7] px-3 py-2 min-w-0 ${spanClass}`}
+                  >
+                    <dt className="text-[11px] font-semibold tracking-[0.25px] text-[#686F7D]">
+                      {label}
+                    </dt>
+                    <dd
+                      className={`text-[14px] leading-5 font-medium text-[#191B22] break-words mt-0.5 ${
+                        tabular ? "tabular-nums" : ""
+                      }`}
                     >
-                      {parseStatusAndKeterangan(
-                        selectedProfile.status,
-                        selectedProfile.keterangan,
-                      ).keterangan || "Aktif"}
-                    </span>
-                  </dd>
-                </div>
+                      {value}
+                    </dd>
+                  </div>
+                );
 
-                <div>
-                  <dt>Jenis Jabatan</dt>
-                  <dd>
-                    {selectedProfile.jenis_jabatan ||
-                      "—"}
-                  </dd>
-                </div>
+                return (
+                  <>
+                    {/* 1. Identitas & Kontak */}
+                    <div className="rounded-xl bg-white border border-[#D5DDF0] shadow-sm p-4 space-y-3">
+                      <div className="flex items-center gap-2.5 pb-2.5 border-b border-[#E6EBF7]">
+                        <span className="w-7 h-7 rounded-lg bg-[#EEF2FC] text-[#3366CC] flex items-center justify-center shrink-0">
+                          <User size={15} aria-hidden="true" />
+                        </span>
+                        <h3 className="text-sm font-semibold text-[#191B22]">
+                          Identitas &amp; Kontak
+                        </h3>
+                      </div>
+                      <dl className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {infoBox("NIP", selectedProfile.nip || "—", "", true)}
+                        {infoBox("Nomor Ponsel", formatPhoneNumber(selectedProfile.nomor_ponsel), "", true)}
+                        {infoBox(
+                          "Email",
+                          selectedProfile.email ? (
+                            <a
+                              href={`mailto:${selectedProfile.email}`}
+                              className="text-[#3366CC] hover:underline break-all"
+                            >
+                              {selectedProfile.email}
+                            </a>
+                          ) : (
+                            "—"
+                          ),
+                          "sm:col-span-2",
+                        )}
+                      </dl>
+                    </div>
 
-                <div>
-                  <dt>Jabatan</dt>
-                  <dd>
-                    {selectedProfile.jabatan || "—"}
-                  </dd>
-                </div>
+                    {/* 2. Kepegawaian */}
+                    <div className="rounded-xl bg-white border border-[#D5DDF0] shadow-sm p-4 space-y-3">
+                      <div className="flex items-center gap-2.5 pb-2.5 border-b border-[#E6EBF7]">
+                        <span className="w-7 h-7 rounded-lg bg-[#EEF2FC] text-[#3366CC] flex items-center justify-center shrink-0">
+                          <Briefcase size={15} aria-hidden="true" />
+                        </span>
+                        <h3 className="text-sm font-semibold text-[#191B22]">
+                          Kepegawaian
+                        </h3>
+                      </div>
+                      <dl className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {infoBox("Jabatan", selectedProfile.jabatan || "—")}
+                        {infoBox("Jenis Jabatan", selectedProfile.jenis_jabatan || "—")}
+                        {infoBox("Tim Kerja", formatTimKerja(selectedProfile.tim_kerja), "sm:col-span-2")}
+                        {infoBox("Status", statusInfo.status || "—")}
+                        {infoBox(
+                          "Keterangan",
+                          <span className={`keterangan-badge ${getKeteranganBadgeClass(ketText)}`}>
+                            {ketText}
+                          </span>,
+                        )}
+                      </dl>
+                    </div>
 
-                <div>
-                  <dt>Tim Kerja</dt>
-                  <dd>
-                    {formatTimKerja(selectedProfile.tim_kerja)}
-                  </dd>
-                </div>
+                    {/* 3. Pangkat & Gaji Berkala */}
+                    <div className="rounded-xl bg-white border border-[#D5DDF0] shadow-sm p-4 space-y-3">
+                      <div className="flex items-center gap-2.5 pb-2.5 border-b border-[#E6EBF7]">
+                        <span className="w-7 h-7 rounded-lg bg-[#EEF2FC] text-[#3366CC] flex items-center justify-center shrink-0">
+                          <Award size={15} aria-hidden="true" />
+                        </span>
+                        <h3 className="text-sm font-semibold text-[#191B22]">
+                          Pangkat &amp; Gaji Berkala
+                        </h3>
+                      </div>
+                      <dl className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {infoBox("Pangkat / Golongan", selectedProfile.pangkat_golongan || "—", "sm:col-span-2")}
+                        {infoBox("TMT Golongan", formatIndonesianDate(selectedProfile.tmt_golongan))}
+                        {infoBox("TMT CPNS", formatIndonesianDate(selectedProfile.tmt_cpns))}
+                        {infoBox("TMT KGB Terakhir", formatIndonesianDate(selectedProfile.tmt_kgb_terakhir))}
+                        {infoBox("KGB Selanjutnya", formatIndonesianDate(selectedProfile.kgb_selanjutnya))}
+                      </dl>
+                    </div>
 
-                <div>
-                  <dt>Pangkat / Golongan</dt>
-                  <dd>
-                    {selectedProfile.pangkat_golongan ||
-                      "—"}
-                  </dd>
-                </div>
+                    {/* 4. Pendidikan & Lainnya */}
+                    <div className="rounded-xl bg-white border border-[#D5DDF0] shadow-sm p-4 space-y-3">
+                      <div className="flex items-center gap-2.5 pb-2.5 border-b border-[#E6EBF7]">
+                        <span className="w-7 h-7 rounded-lg bg-[#EEF2FC] text-[#3366CC] flex items-center justify-center shrink-0">
+                          <GraduationCap size={15} aria-hidden="true" />
+                        </span>
+                        <h3 className="text-sm font-semibold text-[#191B22]">
+                          Pendidikan &amp; Lainnya
+                        </h3>
+                      </div>
+                      <dl className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                        {infoBox("Pendidikan", selectedProfile.jenjang_pendidikan || "—")}
+                        {infoBox("Jurusan", selectedProfile.jurusan_pendidikan || "—")}
+                        {infoBox("Jenis Kelamin", selectedProfile.jenis_kelamin || "—")}
+                        {infoBox(
+                          "Tempat, Tanggal Lahir",
+                          [
+                            selectedProfile.tempat_lahir,
+                            selectedProfile.tanggal_lahir,
+                          ]
+                            .filter(Boolean)
+                            .join(", ") || "—",
+                        )}
+                      </dl>
+                    </div>
+                  </>
+                );
+              })()}
+            </div>
 
-                <div>
-                  <dt>TMT CPNS</dt>
-                  <dd>{formatIndonesianDate(selectedProfile.tmt_cpns)}</dd>
-                </div>
-
-                <div>
-                  <dt>TMT KGB Terakhir</dt>
-                  <dd>{formatIndonesianDate(selectedProfile.tmt_kgb_terakhir)}</dd>
-                </div>
-
-                <div>
-                  <dt>KGB Selanjutnya</dt>
-                  <dd>{formatIndonesianDate(selectedProfile.kgb_selanjutnya)}</dd>
-                </div>
-
-                <div>
-                  <dt>TMT Golongan</dt>
-                  <dd>{formatIndonesianDate(selectedProfile.tmt_golongan)}</dd>
-                </div>
-
-                <div>
-                  <dt>Pendidikan</dt>
-                  <dd>
-                    {selectedProfile.jenjang_pendidikan ||
-                      "—"}
-                  </dd>
-                </div>
-
-                <div>
-                  <dt>Jurusan</dt>
-                  <dd>
-                    {selectedProfile.jurusan_pendidikan ||
-                      "—"}
-                  </dd>
-                </div>
-
-                <div>
-                  <dt>Jenis Kelamin</dt>
-                  <dd>
-                    {selectedProfile.jenis_kelamin ||
-                      "—"}
-                  </dd>
-                </div>
-
-                <div>
-                  <dt>Tempat, Tanggal Lahir</dt>
-                  <dd>
-                    {[
-                      selectedProfile.tempat_lahir,
-                      selectedProfile.tanggal_lahir,
-                    ]
-                      .filter(Boolean)
-                      .join(", ") || "—"}
-                  </dd>
-                </div>
-
-                <div>
-                  <dt>Nomor Ponsel</dt>
-                  <dd>
-                    {formatPhoneNumber(selectedProfile.nomor_ponsel)}
-                  </dd>
-                </div>
-              </dl>
-            )}
+            {/* Footer Tetap */}
+            <div className="shrink-0 bg-white border-t border-[#E2E6F0] px-5 sm:px-6 py-3.5 flex items-center justify-end">
+              <button
+                className="h-10 px-5 rounded-lg border border-[#D5DDF0] bg-white text-sm font-semibold text-[#5A5E6B] hover:bg-[#F5F7FB] transition-colors cursor-pointer"
+                onClick={() => setIsProfileOpen(false)}
+                type="button"
+              >
+                Tutup
+              </button>
+            </div>
           </section>
         </div>
       )}
@@ -1858,7 +1859,7 @@ export default function EmployeeDirectory() {
       ========================= */}
       {isEmployeeFormOpen && (
         <div
-          className="employee-profile-backdrop"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#0F172A]/45 backdrop-blur-xs"
           onMouseDown={(event) => {
             if (
               event.target ===
@@ -1872,212 +1873,246 @@ export default function EmployeeDirectory() {
           <section
             aria-labelledby="employee-form-title"
             aria-modal="true"
-            className="employee-profile-dialog employee-form-dialog"
+            className="w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden rounded-2xl bg-white border border-[#D5DDF0] shadow-2xl"
             role="dialog"
           >
-            <header className="employee-profile-header">
-              <div>
-                <p className="eyebrow">
-                  Data pegawai
-                </p>
-
-                <h2 id="employee-form-title">
-                  {editingEmployee
-                    ? "Ubah Data Karyawan"
-                    : "Tambah Karyawan"}
-                </h2>
+            {/* Header Tetap */}
+            <header className="shrink-0 bg-gradient-to-r from-[#1E429F] to-[#3366CC] text-white px-5 sm:px-6 py-4 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                  {editingEmployee ? (
+                    <Pencil size={19} aria-hidden="true" />
+                  ) : (
+                    <UserPlus size={20} aria-hidden="true" />
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <h2
+                    id="employee-form-title"
+                    className="text-base sm:text-lg font-bold leading-tight truncate"
+                  >
+                    {editingEmployee
+                      ? "Ubah Data Karyawan"
+                      : "Tambah Karyawan"}
+                  </h2>
+                  <p className="text-xs text-white/80 leading-tight mt-0.5 truncate">
+                    {editingEmployee
+                      ? "Perbarui informasi data pegawai"
+                      : "Lengkapi data pegawai baru"}
+                  </p>
+                </div>
               </div>
 
               <button
                 aria-label="Tutup formulir"
-                className="employee-profile-close"
+                className="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors disabled:opacity-50 shrink-0 cursor-pointer"
                 disabled={isSavingEmployee}
                 onClick={() =>
                   setIsEmployeeFormOpen(false)
                 }
                 type="button"
               >
-                <X size={19} />
+                <X size={18} />
               </button>
             </header>
 
-            {mutationFeedback?.type ===
-              "error" && (
-              <p
-                className="employee-profile-message"
-                role="alert"
-              >
-                {mutationFeedback.message}
-              </p>
-            )}
-
             <form
-              className="employee-form"
+              className="flex flex-col flex-1 min-h-0"
               onSubmit={(event) =>
                 void saveEmployee(event)
               }
             >
-              <div className="employee-form-grid">
-                {employeeFormFields.map((field) => {
-                  /* Status & Keterangan: rendered as a grouped div spanning 2 cols */
-                  if (field.key === "status") {
-                    return (
-                      <div
-                        key="status-keterangan-group"
-                        className="employee-form-field employee-form-field--full"
-                      >
-                        <div className="status-keterangan-row">
-                          {/* Status */}
-                          <div className="status-keterangan-col">
-                            <label
-                              htmlFor="employee-status"
-                              className="employee-form-sublabel"
-                            >
-                              Status
-                            </label>
-                            <select
-                              autoComplete="off"
-                              id="employee-status"
-                              className="employee-form-select"
-                              onChange={(event) =>
-                                setEmployeeForm((current) => ({
-                                  ...current,
-                                  status: event.target.value,
-                                }))
-                              }
-                              value={employeeForm.status}
-                            >
-                              <option value="">Pilih Status</option>
-                              <option value="PNS">PNS</option>
-                              <option value="PPPK">PPPK</option>
-                              <option value="PPPK Paruh Waktu">PPPK Paruh Waktu</option>
-                              <option value="ASN">ASN</option>
-                            </select>
-                          </div>
+              {/* Isi Scrollable */}
+              <div className="flex-1 overflow-y-auto bg-[#F5F7FB] p-4 sm:p-5 space-y-4">
+                {mutationFeedback?.type === "error" && (
+                  <p
+                    className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700"
+                    role="alert"
+                  >
+                    {mutationFeedback.message}
+                  </p>
+                )}
 
-                          {/* Keterangan */}
-                          <div className="status-keterangan-col">
-                            <label
-                              htmlFor="employee-keterangan"
-                              className="employee-form-sublabel"
-                            >
-                              Keterangan
-                            </label>
-                            <select
-                              autoComplete="off"
-                              id="employee-keterangan"
-                              className="employee-form-select"
-                              onChange={(event) =>
-                                setEmployeeForm((current) => ({
-                                  ...current,
-                                  keterangan: event.target.value,
-                                }))
-                              }
-                              value={
-                                employeeForm.keterangan === "Cuti di Luar Tanggungan Negara"
-                                  ? "CLTN"
-                                  : employeeForm.keterangan || "Aktif"
-                              }
-                            >
-                              <option value="Aktif">Aktif</option>
-                              <option value="Tugas Belajar">Tugas Belajar</option>
-                              <option value="CLTN">CLTN</option>
-                              <option value="Pensiun">Pensiun</option>
-                            </select>
-                          </div>
+                {(() => {
+                  const inputCls =
+                    "w-full h-10 rounded-lg border border-[#D5DDF0] bg-white px-3 text-sm text-[#191B22] placeholder:text-slate-400 focus:outline-none focus:border-[#3366CC] focus:ring-2 focus:ring-[#3366CC]/20 transition-colors";
+                  const labelCls =
+                    "block text-[13px] font-medium text-[#191B22] mb-1.5";
+                  const placeholders: Partial<Record<keyof EmployeeFormValues, string>> = {
+                    nama_lengkap: "Contoh: Budi Santoso, S.Kom",
+                    nip: "Contoh: 199001012020121001",
+                    email: "Contoh: nama@kemdikbud.go.id",
+                    nomor_ponsel: "Contoh: 081234567890",
+                    jabatan: "Contoh: Pranata Komputer Ahli Muda",
+                    pangkat_golongan: "Contoh: Penata Muda Tk. I / III.b",
+                    jenjang_pendidikan: "Contoh: S-1",
+                    jurusan_pendidikan: "Contoh: Teknik Informatika",
+                    jenis_kelamin: "Contoh: Laki-laki / Perempuan",
+                    tempat_lahir: "Contoh: Jakarta",
+                    nomor_ktp: "Contoh: 3174051408930004",
+                  };
+
+                  const renderField = (fieldKey: keyof EmployeeFormValues, spanFull = false) => {
+                    const field = employeeFormFields.find((f) => f.key === fieldKey);
+                    if (!field) return null;
+
+                    if (field.key === "jenis_jabatan") {
+                      return (
+                        <div key="jenis_jabatan" className={spanFull ? "sm:col-span-2" : ""}>
+                          <label htmlFor="employee-jenis_jabatan" className={labelCls}>
+                            Jenis jabatan
+                          </label>
+                          <select
+                            autoComplete="off"
+                            id="employee-jenis_jabatan"
+                            className={inputCls}
+                            onChange={(event) =>
+                              setEmployeeForm((current) => ({
+                                ...current,
+                                jenis_jabatan: event.target.value,
+                              }))
+                            }
+                            value={employeeForm.jenis_jabatan}
+                          >
+                            <option value="">— Pilih / Biarkan otomatis —</option>
+                            <option value="Fungsional">Fungsional</option>
+                            <option value="Struktural">Struktural</option>
+                            <option value="Pelaksana">Pelaksana</option>
+                          </select>
                         </div>
-                      </div>
-                    );
-                  }
+                      );
+                    }
 
-                  /* Keterangan: already rendered inside status block */
-                  if (field.key === "keterangan") return null;
+                    if (field.key === "status") {
+                      return (
+                        <div key="status">
+                          <label htmlFor="employee-status" className={labelCls}>
+                            Status
+                          </label>
+                          <select
+                            autoComplete="off"
+                            id="employee-status"
+                            className={inputCls}
+                            onChange={(event) =>
+                              setEmployeeForm((current) => ({
+                                ...current,
+                                status: event.target.value,
+                              }))
+                            }
+                            value={employeeForm.status}
+                          >
+                            <option value="">Pilih Status</option>
+                            <option value="PNS">PNS</option>
+                            <option value="PPPK">PPPK</option>
+                            <option value="PPPK Paruh Waktu">PPPK Paruh Waktu</option>
+                            <option value="ASN">ASN</option>
+                          </select>
+                        </div>
+                      );
+                    }
 
-                  /* jenis_jabatan: rendered as dedicated labeled dropdown */
-                  if (field.key === "jenis_jabatan") {
+                    if (field.key === "keterangan") {
+                      return (
+                        <div key="keterangan">
+                          <label htmlFor="employee-keterangan" className={labelCls}>
+                            Keterangan
+                          </label>
+                          <select
+                            autoComplete="off"
+                            id="employee-keterangan"
+                            className={inputCls}
+                            onChange={(event) =>
+                              setEmployeeForm((current) => ({
+                                ...current,
+                                keterangan: event.target.value,
+                              }))
+                            }
+                            value={
+                              employeeForm.keterangan === "Cuti di Luar Tanggungan Negara"
+                                ? "CLTN"
+                                : employeeForm.keterangan || "Aktif"
+                            }
+                          >
+                            <option value="Aktif">Aktif</option>
+                            <option value="Tugas Belajar">Tugas Belajar</option>
+                            <option value="CLTN">CLTN</option>
+                            <option value="Pensiun">Pensiun</option>
+                          </select>
+                        </div>
+                      );
+                    }
+
+                    if (field.key === "tim_kerja") {
+                      return (
+                        <div key="tim_kerja" className={spanFull ? "sm:col-span-2" : ""}>
+                          <label htmlFor="employee-tim_kerja" className={labelCls}>
+                            {field.label}
+                            {field.required && <span className="text-rose-500 ml-0.5">*</span>}
+                          </label>
+                          <select
+                            autoComplete="off"
+                            id="employee-tim_kerja"
+                            className={inputCls}
+                            onChange={(event) =>
+                              setEmployeeForm((current) => ({
+                                ...current,
+                                tim_kerja: event.target.value,
+                              }))
+                            }
+                            required={field.required}
+                            value={employeeForm.tim_kerja}
+                          >
+                            <option value="">Pilih Tim Kerja</option>
+                            <option value="Tata Usaha">Tata Usaha</option>
+                            <option value="Perkamusan dan Peristilahan">Perkamusan dan Peristilahan</option>
+                            <option value="Pemodernan dan Pelindungan">Pemodernan dan Pelindungan</option>
+                            <option value="Bidang">Bidang</option>
+                            <option value="Kepala Pusat">Kepala Pusat</option>
+                          </select>
+                        </div>
+                      );
+                    }
+
+                    if (field.key === "jabatan") {
+                      return (
+                        <div key="jabatan" className={spanFull ? "sm:col-span-2" : ""}>
+                          <label htmlFor="employee-jabatan" className={labelCls}>
+                            {field.label}
+                            {field.required && <span className="text-rose-500 ml-0.5">*</span>}
+                          </label>
+                          <input
+                            autoComplete="off"
+                            id="employee-jabatan"
+                            className={inputCls}
+                            placeholder={placeholders.jabatan}
+                            onChange={(event) => {
+                              const newJabatan = event.target.value;
+                              const autoJenis = inferJenisJabatan(newJabatan);
+                              setEmployeeForm((current) => ({
+                                ...current,
+                                jabatan: newJabatan,
+                                jenis_jabatan: autoJenis !== "" ? autoJenis : current.jenis_jabatan,
+                              }));
+                            }}
+                            required={field.required}
+                            type="text"
+                            value={employeeForm.jabatan}
+                          />
+                        </div>
+                      );
+                    }
+
                     return (
-                      <label
-                        key="jenis_jabatan"
-                        className="employee-form-field"
-                        htmlFor="employee-jenis_jabatan"
-                      >
-                        <span>Jenis jabatan</span>
-                        <select
-                          autoComplete="off"
-                          id="employee-jenis_jabatan"
-                          className="employee-form-select"
-                          onChange={(event) =>
-                            setEmployeeForm((current) => ({
-                              ...current,
-                              jenis_jabatan: event.target.value,
-                            }))
-                          }
-                          value={employeeForm.jenis_jabatan}
-                        >
-                          <option value="">— Pilih / Biarkan otomatis —</option>
-                          <option value="Fungsional">Fungsional</option>
-                          <option value="Struktural">Struktural</option>
-                          <option value="Pelaksana">Pelaksana</option>
-                        </select>
-                      </label>
-                    );
-                  }
-
-                  return (
-                    <label
-                      className={`employee-form-field${field.key === "tim_kerja" ? " employee-form-field--full" : ""}`}
-                      htmlFor={`employee-${field.key}`}
-                      key={field.key}
-                    >
-                      <span>
-                        {field.label}
-                        {field.required ? " *" : ""}
-                      </span>
-
-                      {field.key === "jabatan" ? (
-                        <input
-                          autoComplete="off"
-                          id="employee-jabatan"
-                          onChange={(event) => {
-                            const newJabatan = event.target.value;
-                            const autoJenis = inferJenisJabatan(newJabatan);
-                            setEmployeeForm((current) => ({
-                              ...current,
-                              jabatan: newJabatan,
-                              // Selalu gunakan hasil auto-detect jika tersedia,
-                              // hanya fallback ke nilai lama jika field jabatan dikosongkan
-                              jenis_jabatan: autoJenis !== "" ? autoJenis : current.jenis_jabatan,
-                            }));
-                          }}
-                          required={field.required}
-                          type="text"
-                          value={employeeForm.jabatan}
-                        />
-                      ) : field.key === "tim_kerja" ? (
-                        <select
-                          autoComplete="off"
-                          id={`employee-${field.key}`}
-                          className="employee-form-select"
-                          onChange={(event) =>
-                            setEmployeeForm((current) => ({
-                              ...current,
-                              [field.key]: event.target.value,
-                            }))
-                          }
-                          required={field.required}
-                          value={employeeForm[field.key]}
-                        >
-                          <option value="">Pilih Tim Kerja</option>
-                          <option value="Tata Usaha">Tata Usaha</option>
-                          <option value="Perkamusan dan Peristilahan">Perkamusan dan Peristilahan</option>
-                          <option value="Pemodernan dan Pelindungan">Pemodernan dan Pelindungan</option>
-                          <option value="Bidang">Bidang</option>
-                          <option value="Kepala Pusat">Kepala Pusat</option>
-                        </select>
-                      ) : (
+                      <div key={field.key} className={spanFull ? "sm:col-span-2" : ""}>
+                        <label htmlFor={`employee-${field.key}`} className={labelCls}>
+                          {field.label}
+                          {field.required && <span className="text-rose-500 ml-0.5">*</span>}
+                        </label>
                         <input
                           autoComplete="off"
                           id={`employee-${field.key}`}
+                          className={inputCls}
+                          placeholder={placeholders[field.key]}
                           onChange={(event) =>
                             setEmployeeForm((current) => ({
                               ...current,
@@ -2088,15 +2123,96 @@ export default function EmployeeDirectory() {
                           type={field.type || "text"}
                           value={employeeForm[field.key]}
                         />
-                      )}
-                    </label>
+                      </div>
+                    );
+                  };
+
+                  return (
+                    <>
+                      {/* 1. Identitas & Kontak */}
+                      <div className="rounded-xl bg-white border border-[#D5DDF0] shadow-sm p-4 space-y-3">
+                        <div className="flex items-center gap-2.5 pb-2.5 border-b border-[#E6EBF7]">
+                          <span className="w-7 h-7 rounded-lg bg-[#EEF2FC] text-[#3366CC] flex items-center justify-center shrink-0">
+                            <User size={15} aria-hidden="true" />
+                          </span>
+                          <h3 className="text-sm font-semibold text-[#191B22]">
+                            Identitas &amp; Kontak
+                          </h3>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          {renderField("nama_lengkap")}
+                          {renderField("nip")}
+                          {renderField("email")}
+                          {renderField("nomor_ponsel")}
+                        </div>
+                      </div>
+
+                      {/* 2. Kepegawaian */}
+                      <div className="rounded-xl bg-white border border-[#D5DDF0] shadow-sm p-4 space-y-3">
+                        <div className="flex items-center gap-2.5 pb-2.5 border-b border-[#E6EBF7]">
+                          <span className="w-7 h-7 rounded-lg bg-[#EEF2FC] text-[#3366CC] flex items-center justify-center shrink-0">
+                            <Briefcase size={15} aria-hidden="true" />
+                          </span>
+                          <h3 className="text-sm font-semibold text-[#191B22]">
+                            Kepegawaian
+                          </h3>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          {renderField("jabatan")}
+                          {renderField("jenis_jabatan")}
+                          {renderField("tim_kerja", true)}
+                          {renderField("status")}
+                          {renderField("keterangan")}
+                        </div>
+                      </div>
+
+                      {/* 3. Pangkat & Gaji Berkala */}
+                      <div className="rounded-xl bg-white border border-[#D5DDF0] shadow-sm p-4 space-y-3">
+                        <div className="flex items-center gap-2.5 pb-2.5 border-b border-[#E6EBF7]">
+                          <span className="w-7 h-7 rounded-lg bg-[#EEF2FC] text-[#3366CC] flex items-center justify-center shrink-0">
+                            <Award size={15} aria-hidden="true" />
+                          </span>
+                          <h3 className="text-sm font-semibold text-[#191B22]">
+                            Pangkat &amp; Gaji Berkala
+                          </h3>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          {renderField("pangkat_golongan", true)}
+                          {renderField("tmt_golongan")}
+                          {renderField("tmt_cpns")}
+                          {renderField("tmt_kgb_terakhir")}
+                          {renderField("kgb_selanjutnya")}
+                        </div>        
+                      </div>
+
+                      {/* 4. Pendidikan & Lainnya */}
+                      <div className="rounded-xl bg-white border border-[#D5DDF0] shadow-sm p-4 space-y-3">
+                        <div className="flex items-center gap-2.5 pb-2.5 border-b border-[#E6EBF7]">
+                          <span className="w-7 h-7 rounded-lg bg-[#EEF2FC] text-[#3366CC] flex items-center justify-center shrink-0">
+                            <GraduationCap size={15} aria-hidden="true" />
+                          </span>
+                          <h3 className="text-sm font-semibold text-[#191B22]">
+                            Pendidikan &amp; Lainnya
+                          </h3>
+                        </div>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          {renderField("jenjang_pendidikan")}
+                          {renderField("jurusan_pendidikan")}
+                          {renderField("jenis_kelamin")}
+                          {renderField("tempat_lahir")}
+                          {renderField("tanggal_lahir")}
+                          {renderField("nomor_ktp")}
+                        </div>
+                      </div>
+                    </>
                   );
-                })}
+                })()}
               </div>
 
-              <div className="employee-form-actions">
+              {/* Footer Tetap */}
+              <div className="shrink-0 bg-white border-t border-[#E2E6F0] px-5 sm:px-6 py-3.5 flex items-center justify-end gap-2.5">
                 <button
-                  className="employees-reset"
+                  className="h-10 px-4 rounded-lg border border-[#D5DDF0] bg-white text-sm font-semibold text-[#5A5E6B] hover:bg-[#F5F7FB] transition-colors disabled:opacity-50 cursor-pointer"
                   disabled={isSavingEmployee}
                   onClick={() =>
                     setIsEmployeeFormOpen(false)
@@ -2107,7 +2223,7 @@ export default function EmployeeDirectory() {
                 </button>
 
                 <button
-                  className="primary-button"
+                  className="h-10 px-5 rounded-lg bg-[#3366CC] hover:bg-[#2259BF] text-white text-sm font-semibold shadow-sm transition-colors disabled:opacity-60 cursor-pointer"
                   disabled={isSavingEmployee}
                   type="submit"
                 >
@@ -2115,7 +2231,7 @@ export default function EmployeeDirectory() {
                     ? "Menyimpan..."
                     : editingEmployee
                       ? "Simpan Perubahan"
-                      : "Tambah Karyawan"}
+                      : "Simpan Karyawan"}
                 </button>
               </div>
             </form>

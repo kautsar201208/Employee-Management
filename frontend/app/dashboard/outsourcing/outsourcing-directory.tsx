@@ -18,6 +18,7 @@ import {
   Car,
   FileText,
   User,
+  UserPlus,
   Eye,
   MapPin,
   Calendar,
@@ -793,165 +794,217 @@ export default function OutsourcingDirectory() {
 
       {/* ── Modal Form (Tambah / Edit) ───────────────────────────────── */}
       {isFormOpen && (
-        <div className="modal-overlay" role="dialog" aria-modal="true" aria-label="Form pegawai alih daya">
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#0F172A]/45 backdrop-blur-xs"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Form pegawai alih daya"
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget && !isSaving) closeForm();
+          }}
+        >
           <motion.div
-            className="modal-card"
-            style={{ maxWidth: "600px" }}
+            className="w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden rounded-2xl bg-white border border-[#D5DDF0] shadow-2xl"
             initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.97, y: 16 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={{ duration: 0.25, ease: "easeOut" }}
           >
-            {/* Modal header */}
-            <div className="modal-header">
-              <h2 className="modal-title">
-                {editingEmployee ? "Edit Pegawai Alih Daya" : "Tambah Pegawai Alih Daya"}
-              </h2>
+            {/* Header Tetap */}
+            <div className="shrink-0 bg-gradient-to-r from-[#1E429F] to-[#3366CC] text-white px-5 sm:px-6 py-4 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
+                  {editingEmployee ? (
+                    <Pencil size={19} aria-hidden="true" />
+                  ) : (
+                    <UserPlus size={20} aria-hidden="true" />
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <h2 className="text-base sm:text-lg font-bold leading-tight truncate">
+                    {editingEmployee ? "Edit Pegawai Alih Daya" : "Tambah Pegawai Alih Daya"}
+                  </h2>
+                  <p className="text-xs text-white/80 leading-tight mt-0.5 truncate">
+                    {editingEmployee
+                      ? "Perbarui informasi tenaga alih daya"
+                      : "Lengkapi data pegawai alih daya baru"}
+                  </p>
+                </div>
+              </div>
               <button
-                className="modal-close"
+                type="button"
+                className="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors disabled:opacity-50 shrink-0 cursor-pointer"
                 aria-label="Tutup modal"
                 onClick={closeForm}
                 disabled={isSaving}
               >
-                <X size={20} />
+                <X size={18} />
               </button>
             </div>
 
-            {/* Feedback inside modal */}
-            {feedback && (
-              <div className={`mutation-feedback ${feedback.type}`} role="status">
-                {feedback.message}
-              </div>
-            )}
-
-            <form onSubmit={handleSubmit} className="employee-form" noValidate>
-              <div className="form-grid">
-                {/* Nama Lengkap */}
-                <div className="form-field">
-                  <label htmlFor="field-nama-alih-daya" className="form-label">
-                    Nama Lengkap <span className="required-star">*</span>
-                  </label>
-                  <input
-                    id="field-nama-alih-daya"
-                    name="nama_lengkap"
-                    type="text"
-                    className="form-input"
-                    value={form.nama_lengkap}
-                    onChange={handleChange}
-                    required
-                    autoComplete="off"
-                    placeholder="Masukkan nama lengkap"
-                  />
-                </div>
-
-                {/* NIK */}
-                <div className="form-field">
-                  <label htmlFor="field-nik-alih-daya" className="form-label">
-                    NIK (Nomor Induk Kependudukan)
-                  </label>
-                  <input
-                    id="field-nik-alih-daya"
-                    name="nik"
-                    type="text"
-                    maxLength={16}
-                    className="form-input"
-                    value={form.nik}
-                    onChange={handleChange}
-                    autoComplete="off"
-                    placeholder="Contoh: 3201030401870004"
-                  />
-                </div>
-
-                {/* Tempat / Tanggal Lahir */}
-                <div className="form-field">
-                  <label htmlFor="field-ttl-alih-daya" className="form-label">
-                    Tempat, Tanggal Lahir
-                  </label>
-                  <input
-                    id="field-ttl-alih-daya"
-                    name="tempat_tanggal_lahir"
-                    type="text"
-                    className="form-input"
-                    value={form.tempat_tanggal_lahir}
-                    onChange={handleChange}
-                    autoComplete="off"
-                    placeholder="Contoh: Bogor, 04 Juni 1995"
-                  />
-                </div>
-
-                {/* Jenis Kelamin */}
-                <div className="form-field">
-                  <label htmlFor="field-jk-alih-daya" className="form-label">
-                    Jenis Kelamin
-                  </label>
-                  <select
-                    id="field-jk-alih-daya"
-                    name="jenis_kelamin"
-                    className="form-input"
-                    value={form.jenis_kelamin}
-                    onChange={handleChange}
+            <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0" noValidate>
+              {/* Isi Scrollable */}
+              <div className="flex-1 overflow-y-auto bg-[#F5F7FB] p-4 sm:p-5 space-y-4">
+                {feedback && (
+                  <div
+                    className={`rounded-xl border px-4 py-3 text-sm font-medium ${
+                      feedback.type === "error"
+                        ? "border-rose-200 bg-rose-50 text-rose-700"
+                        : "border-emerald-200 bg-emerald-50 text-emerald-700"
+                    }`}
+                    role="status"
                   >
-                    <option value="Laki-Laki">Laki-Laki</option>
-                    <option value="Perempuan">Perempuan</option>
-                  </select>
+                    {feedback.message}
+                  </div>
+                )}
+
+                {/* Kartu 1: Identitas & Domisili */}
+                <div className="rounded-xl bg-white border border-[#D5DDF0] shadow-sm p-4 space-y-3">
+                  <div className="flex items-center gap-2.5 pb-2.5 border-b border-[#E6EBF7]">
+                    <span className="w-7 h-7 rounded-lg bg-[#EEF2FC] text-[#3366CC] flex items-center justify-center shrink-0">
+                      <User size={15} aria-hidden="true" />
+                    </span>
+                    <h3 className="text-sm font-semibold text-[#191B22]">
+                      Identitas &amp; Domisili
+                    </h3>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label htmlFor="field-nama-alih-daya" className="block text-[13px] font-medium text-[#191B22] mb-1.5">
+                        Nama Lengkap <span className="text-rose-500">*</span>
+                      </label>
+                      <input
+                        id="field-nama-alih-daya"
+                        name="nama_lengkap"
+                        type="text"
+                        className="w-full h-10 rounded-lg border border-[#D5DDF0] bg-white px-3 text-sm text-[#191B22] placeholder:text-slate-400 focus:outline-none focus:border-[#3366CC] focus:ring-2 focus:ring-[#3366CC]/20 transition-colors"
+                        value={form.nama_lengkap}
+                        onChange={handleChange}
+                        required
+                        autoComplete="off"
+                        placeholder="Masukkan nama lengkap"
+                      />
+                    </div>
+
+                    <div>
+                      <label htmlFor="field-nik-alih-daya" className="block text-[13px] font-medium text-[#191B22] mb-1.5">
+                        NIK (Nomor Induk Kependudukan)
+                      </label>
+                      <input
+                        id="field-nik-alih-daya"
+                        name="nik"
+                        type="text"
+                        maxLength={16}
+                        className="w-full h-10 rounded-lg border border-[#D5DDF0] bg-white px-3 text-sm text-[#191B22] placeholder:text-slate-400 focus:outline-none focus:border-[#3366CC] focus:ring-2 focus:ring-[#3366CC]/20 transition-colors"
+                        value={form.nik}
+                        onChange={handleChange}
+                        autoComplete="off"
+                        placeholder="Contoh: 3201030401870004"
+                      />
+                    </div>
+
+                    <div>
+                      <label htmlFor="field-ttl-alih-daya" className="block text-[13px] font-medium text-[#191B22] mb-1.5">
+                        Tempat, Tanggal Lahir
+                      </label>
+                      <input
+                        id="field-ttl-alih-daya"
+                        name="tempat_tanggal_lahir"
+                        type="text"
+                        className="w-full h-10 rounded-lg border border-[#D5DDF0] bg-white px-3 text-sm text-[#191B22] placeholder:text-slate-400 focus:outline-none focus:border-[#3366CC] focus:ring-2 focus:ring-[#3366CC]/20 transition-colors"
+                        value={form.tempat_tanggal_lahir}
+                        onChange={handleChange}
+                        autoComplete="off"
+                        placeholder="Contoh: Bogor, 04 Juni 1995"
+                      />
+                    </div>
+
+                    <div>
+                      <label htmlFor="field-jk-alih-daya" className="block text-[13px] font-medium text-[#191B22] mb-1.5">
+                        Jenis Kelamin
+                      </label>
+                      <select
+                        id="field-jk-alih-daya"
+                        name="jenis_kelamin"
+                        className="w-full h-10 rounded-lg border border-[#D5DDF0] bg-white px-3 text-sm text-[#191B22] focus:outline-none focus:border-[#3366CC] focus:ring-2 focus:ring-[#3366CC]/20 transition-colors"
+                        value={form.jenis_kelamin}
+                        onChange={handleChange}
+                      >
+                        <option value="Laki-Laki">Laki-Laki</option>
+                        <option value="Perempuan">Perempuan</option>
+                      </select>
+                    </div>
+
+                    <div className="sm:col-span-2">
+                      <label htmlFor="field-alamat-alih-daya" className="block text-[13px] font-medium text-[#191B22] mb-1.5">
+                        Alamat Domisili
+                      </label>
+                      <textarea
+                        id="field-alamat-alih-daya"
+                        name="alamat"
+                        rows={2}
+                        className="w-full min-h-[76px] rounded-lg border border-[#D5DDF0] bg-white px-3 py-2 text-sm text-[#191B22] placeholder:text-slate-400 focus:outline-none focus:border-[#3366CC] focus:ring-2 focus:ring-[#3366CC]/20 transition-colors"
+                        value={form.alamat}
+                        onChange={handleChange}
+                        placeholder="Alamat lengkap tempat tinggal"
+                      />
+                    </div>
+                  </div>
                 </div>
 
-                {/* Jabatan */}
-                <div className="form-field">
-                  <label htmlFor="field-jabatan-alih-daya" className="form-label">
-                    Jabatan <span className="required-star">*</span>
-                  </label>
-                  <input
-                    id="field-jabatan-alih-daya"
-                    name="jabatan"
-                    type="text"
-                    className="form-input"
-                    value={form.jabatan}
-                    onChange={handleChange}
-                    required
-                    autoComplete="off"
-                    placeholder="cth. Petugas Keamanan, Pengemudi, dll"
-                  />
-                </div>
+                {/* Kartu 2: Penempatan & Jabatan */}
+                <div className="rounded-xl bg-white border border-[#D5DDF0] shadow-sm p-4 space-y-3">
+                  <div className="flex items-center gap-2.5 pb-2.5 border-b border-[#E6EBF7]">
+                    <span className="w-7 h-7 rounded-lg bg-[#EEF2FC] text-[#3366CC] flex items-center justify-center shrink-0">
+                      <Briefcase size={15} aria-hidden="true" />
+                    </span>
+                    <h3 className="text-sm font-semibold text-[#191B22]">
+                      Penempatan &amp; Jabatan
+                    </h3>
+                  </div>
 
-                {/* Satuan Kerja / Nama Perusahaan */}
-                <div className="form-field">
-                  <label htmlFor="field-satuan-kerja" className="form-label">
-                    Nama Perusahaan / Vendor
-                  </label>
-                  <input
-                    id="field-satuan-kerja"
-                    name="satuan_kerja"
-                    type="text"
-                    className="form-input"
-                    value={form.satuan_kerja}
-                    onChange={handleChange}
-                    autoComplete="off"
-                    placeholder="cth. PT Terra Perkasa Mandiri"
-                  />
-                </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label htmlFor="field-jabatan-alih-daya" className="block text-[13px] font-medium text-[#191B22] mb-1.5">
+                        Jabatan <span className="text-rose-500">*</span>
+                      </label>
+                      <input
+                        id="field-jabatan-alih-daya"
+                        name="jabatan"
+                        type="text"
+                        className="w-full h-10 rounded-lg border border-[#D5DDF0] bg-white px-3 text-sm text-[#191B22] placeholder:text-slate-400 focus:outline-none focus:border-[#3366CC] focus:ring-2 focus:ring-[#3366CC]/20 transition-colors"
+                        value={form.jabatan}
+                        onChange={handleChange}
+                        required
+                        autoComplete="off"
+                        placeholder="cth. Petugas Keamanan, Pengemudi, dll"
+                      />
+                    </div>
 
-                {/* Alamat */}
-                <div className="form-field form-field--full">
-                  <label htmlFor="field-alamat-alih-daya" className="form-label">
-                    Alamat Domisili
-                  </label>
-                  <textarea
-                    id="field-alamat-alih-daya"
-                    name="alamat"
-                    rows={2}
-                    className="form-input"
-                    style={{ minHeight: "68px", padding: "8px 12px" }}
-                    value={form.alamat}
-                    onChange={handleChange}
-                    placeholder="Alamat lengkap tempat tinggal"
-                  />
+                    <div>
+                      <label htmlFor="field-satuan-kerja" className="block text-[13px] font-medium text-[#191B22] mb-1.5">
+                        Nama Perusahaan / Vendor
+                      </label>
+                      <input
+                        id="field-satuan-kerja"
+                        name="satuan_kerja"
+                        type="text"
+                        className="w-full h-10 rounded-lg border border-[#D5DDF0] bg-white px-3 text-sm text-[#191B22] placeholder:text-slate-400 focus:outline-none focus:border-[#3366CC] focus:ring-2 focus:ring-[#3366CC]/20 transition-colors"
+                        value={form.satuan_kerja}
+                        onChange={handleChange}
+                        autoComplete="off"
+                        placeholder="cth. PT Terra Perkasa Mandiri"
+                      />
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              <div className="form-actions">
+              {/* Footer Tetap */}
+              <div className="shrink-0 bg-white border-t border-[#E2E6F0] px-5 sm:px-6 py-3.5 flex items-center justify-end gap-2.5">
                 <button
                   type="button"
-                  className="btn-secondary"
+                  className="h-10 px-4 rounded-lg border border-[#D5DDF0] bg-white text-sm font-semibold text-[#5A5E6B] hover:bg-[#F5F7FB] transition-colors disabled:opacity-50 cursor-pointer"
                   onClick={closeForm}
                   disabled={isSaving}
                 >
@@ -960,7 +1013,7 @@ export default function OutsourcingDirectory() {
                 <button
                   id="btn-simpan-alih-daya"
                   type="submit"
-                  className="btn-primary"
+                  className="h-10 px-5 rounded-lg bg-[#3366CC] hover:bg-[#2259BF] text-white text-sm font-semibold shadow-sm transition-colors disabled:opacity-60 inline-flex items-center gap-2 cursor-pointer"
                   disabled={isSaving || !form.nama_lengkap.trim() || !form.jabatan.trim()}
                 >
                   {isSaving ? (
@@ -971,7 +1024,7 @@ export default function OutsourcingDirectory() {
                   ) : editingEmployee ? (
                     "Simpan Perubahan"
                   ) : (
-                    "Tambahkan"
+                    "Simpan"
                   )}
                 </button>
               </div>
@@ -983,7 +1036,7 @@ export default function OutsourcingDirectory() {
       {/* ── Modal Detail Pegawai Alih Daya (Read) ─────────────────────── */}
       {detailEmployee && (
         <div
-          className="modal-overlay"
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-[#0F172A]/45 backdrop-blur-xs"
           role="dialog"
           aria-modal="true"
           aria-label="Detail pegawai alih daya"
@@ -992,111 +1045,140 @@ export default function OutsourcingDirectory() {
           }}
         >
           <motion.div
-            className="modal-card"
-            style={{ maxWidth: "520px" }}
+            className="w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden rounded-2xl bg-white border border-[#D5DDF0] shadow-2xl"
             initial={shouldReduceMotion ? false : { opacity: 0, scale: 0.97, y: 16 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             transition={{ duration: 0.25, ease: "easeOut" }}
           >
-            {/* Header Detail */}
-            <div className="modal-header" style={{ paddingBottom: "16px" }}>
-              <div className="flex items-center gap-3">
-                <div className="w-12 h-12 rounded-full bg-blue-100 text-[#2563EB] font-bold flex items-center justify-center text-base shrink-0 border-2 border-white shadow-xs">
+            {/* Header Tetap */}
+            <div className="shrink-0 bg-gradient-to-r from-[#1E429F] to-[#3366CC] text-white px-5 sm:px-6 py-4 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-3.5 min-w-0">
+                <div className="w-12 h-12 rounded-full bg-white/15 ring-2 ring-white/40 text-white font-bold flex items-center justify-center text-base shrink-0">
                   {getInitials(detailEmployee.nama_lengkap)}
                 </div>
-                <div>
-                  <h2 className="modal-title" style={{ fontSize: "16px" }}>
+                <div className="min-w-0">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.8px] text-white/75 leading-tight">
+                    Pegawai Alih Daya
+                  </p>
+                  <h2 className="text-base sm:text-lg font-bold leading-tight truncate mt-0.5">
                     {detailEmployee.nama_lengkap}
                   </h2>
-                  <span className="badge badge-role" style={{ marginTop: "4px" }}>
-                    {detailEmployee.jabatan}
-                  </span>
+                  {detailEmployee.jabatan && (
+                    <span className="mt-1 inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/15 text-white border border-white/25 whitespace-nowrap">
+                      {detailEmployee.jabatan}
+                    </span>
+                  )}
                 </div>
               </div>
               <button
-                className="modal-close"
+                type="button"
+                className="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors shrink-0 cursor-pointer"
                 aria-label="Tutup modal"
                 onClick={() => setDetailEmployee(null)}
               >
-                <X size={20} />
+                <X size={18} />
               </button>
             </div>
 
-            {/* Content Detail */}
-            <div className="p-5 space-y-3.5 text-xs sm:text-sm">
-              <div className="flex items-center justify-between py-2 border-b border-slate-100">
-                <span className="text-slate-500 font-medium flex items-center gap-2">
-                  <CreditCard size={15} className="text-slate-400" />
-                  NIK
-                </span>
-                <span className="font-semibold text-slate-800 font-mono">
-                  {detailEmployee.nik || "Belum diisi"}
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between py-2 border-b border-slate-100">
-                <span className="text-slate-500 font-medium flex items-center gap-2">
-                  <User size={15} className="text-slate-400" />
-                  Jenis Kelamin
-                </span>
-                <span className="font-semibold text-slate-800">
-                  {detailEmployee.jenis_kelamin || "Belum diisi"}
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between py-2 border-b border-slate-100">
-                <span className="text-slate-500 font-medium flex items-center gap-2">
-                  <Calendar size={15} className="text-slate-400" />
-                  Tempat, Tanggal Lahir
-                </span>
-                <span className="font-semibold text-slate-800">
-                  {detailEmployee.tempat_tanggal_lahir || "Belum diisi"}
-                </span>
-              </div>
-
-              <div className="flex items-center justify-between py-2 border-b border-slate-100">
-                <span className="text-slate-500 font-medium flex items-center gap-2">
-                  <Building2 size={15} className="text-slate-400" />
-                  Perusahaan / Vendor
-                </span>
-                <span className="font-semibold text-slate-800">
-                  {detailEmployee.satuan_kerja || DEFAULT_SATUAN_KERJA}
-                </span>
-              </div>
-
-              <div className="py-2">
-                <span className="text-slate-500 font-medium flex items-center gap-2 mb-1.5">
-                  <MapPin size={15} className="text-slate-400" />
-                  Alamat Domisili
-                </span>
-                <div className="p-3 bg-slate-50 rounded-xl border border-slate-100 text-slate-700 leading-relaxed text-xs">
-                  {detailEmployee.alamat || "Alamat belum tercatat."}
+            {/* Isi Scrollable */}
+            <div className="flex-1 overflow-y-auto bg-[#F5F7FB] p-4 sm:p-5 space-y-4">
+              {/* Kartu 1: Identitas & Domisili */}
+              <div className="rounded-xl bg-white border border-[#D5DDF0] shadow-sm p-4 space-y-3">
+                <div className="flex items-center gap-2.5 pb-2.5 border-b border-[#E6EBF7]">
+                  <span className="w-7 h-7 rounded-lg bg-[#EEF2FC] text-[#3366CC] flex items-center justify-center shrink-0">
+                    <User size={15} aria-hidden="true" />
+                  </span>
+                  <h3 className="text-sm font-semibold text-[#191B22]">
+                    Identitas &amp; Domisili
+                  </h3>
                 </div>
+                <dl className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div className="rounded-[10px] bg-[#F5F7FD] border border-[#E6EBF7] px-3 py-2 min-w-0">
+                    <dt className="text-[11px] font-semibold tracking-[0.25px] text-[#686F7D]">
+                      NIK
+                    </dt>
+                    <dd className="text-[14px] leading-5 font-semibold text-[#191B22] tabular-nums mt-0.5 break-words">
+                      {detailEmployee.nik || "-"}
+                    </dd>
+                  </div>
+                  <div className="rounded-[10px] bg-[#F5F7FD] border border-[#E6EBF7] px-3 py-2 min-w-0">
+                    <dt className="text-[11px] font-semibold tracking-[0.25px] text-[#686F7D]">
+                      Jenis Kelamin
+                    </dt>
+                    <dd className="text-[14px] leading-5 font-semibold text-[#191B22] mt-0.5 break-words">
+                      {detailEmployee.jenis_kelamin || "-"}
+                    </dd>
+                  </div>
+                  <div className="sm:col-span-2 rounded-[10px] bg-[#F5F7FD] border border-[#E6EBF7] px-3 py-2 min-w-0">
+                    <dt className="text-[11px] font-semibold tracking-[0.25px] text-[#686F7D]">
+                      Tempat, Tanggal Lahir
+                    </dt>
+                    <dd className="text-[14px] leading-5 font-semibold text-[#191B22] mt-0.5 break-words">
+                      {detailEmployee.tempat_tanggal_lahir || "-"}
+                    </dd>
+                  </div>
+                  <div className="sm:col-span-2 rounded-[10px] bg-[#F5F7FD] border border-[#E6EBF7] px-3 py-2 min-w-0">
+                    <dt className="text-[11px] font-semibold tracking-[0.25px] text-[#686F7D]">
+                      Alamat Domisili
+                    </dt>
+                    <dd className="text-[14px] leading-5 font-semibold text-[#191B22] mt-0.5 break-words">
+                      {detailEmployee.alamat || "-"}
+                    </dd>
+                  </div>
+                </dl>
+              </div>
+
+              {/* Kartu 2: Penempatan & Jabatan */}
+              <div className="rounded-xl bg-white border border-[#D5DDF0] shadow-sm p-4 space-y-3">
+                <div className="flex items-center gap-2.5 pb-2.5 border-b border-[#E6EBF7]">
+                  <span className="w-7 h-7 rounded-lg bg-[#EEF2FC] text-[#3366CC] flex items-center justify-center shrink-0">
+                    <Briefcase size={15} aria-hidden="true" />
+                  </span>
+                  <h3 className="text-sm font-semibold text-[#191B22]">
+                    Penempatan &amp; Jabatan
+                  </h3>
+                </div>
+                <dl className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <div className="rounded-[10px] bg-[#F5F7FD] border border-[#E6EBF7] px-3 py-2 min-w-0">
+                    <dt className="text-[11px] font-semibold tracking-[0.25px] text-[#686F7D]">
+                      Jabatan
+                    </dt>
+                    <dd className="text-[14px] leading-5 font-semibold text-[#191B22] mt-0.5 break-words">
+                      {detailEmployee.jabatan || "-"}
+                    </dd>
+                  </div>
+                  <div className="rounded-[10px] bg-[#F5F7FD] border border-[#E6EBF7] px-3 py-2 min-w-0">
+                    <dt className="text-[11px] font-semibold tracking-[0.25px] text-[#686F7D]">
+                      Perusahaan / Vendor
+                    </dt>
+                    <dd className="text-[14px] leading-5 font-semibold text-[#191B22] mt-0.5 break-words">
+                      {detailEmployee.satuan_kerja || DEFAULT_SATUAN_KERJA}
+                    </dd>
+                  </div>
+                </dl>
               </div>
             </div>
 
-            {/* Footer Modal Detail */}
-            <div className="modal-actions" style={{ justifyContent: "space-between", padding: "14px 20px" }}>
+            {/* Footer Tetap */}
+            <div className="shrink-0 bg-white border-t border-[#E2E6F0] px-5 sm:px-6 py-3.5 flex items-center justify-end gap-2.5">
               <button
                 type="button"
-                className="btn-secondary"
-                style={{ padding: "6px 14px", fontSize: "12px" }}
+                className="h-10 px-4 rounded-lg border border-[#D5DDF0] bg-white text-sm font-semibold text-[#5A5E6B] hover:bg-[#F5F7FB] transition-colors cursor-pointer"
+                onClick={() => setDetailEmployee(null)}
+              >
+                Tutup
+              </button>
+              <button
+                type="button"
+                className="h-10 px-5 rounded-lg bg-[#3366CC] hover:bg-[#2259BF] text-white text-sm font-semibold shadow-sm transition-colors inline-flex items-center gap-1.5 cursor-pointer"
                 onClick={() => {
                   const target = detailEmployee;
                   setDetailEmployee(null);
                   openEdit(target);
                 }}
               >
-                <Pencil size={13} style={{ display: "inline", marginRight: "6px" }} />
-                Ubah Data
-              </button>
-              <button
-                type="button"
-                className="btn-primary"
-                style={{ padding: "6px 16px", fontSize: "12px" }}
-                onClick={() => setDetailEmployee(null)}
-              >
-                Tutup
+                <Pencil size={14} aria-hidden="true" />
+                Edit
               </button>
             </div>
           </motion.div>

@@ -38,7 +38,6 @@ import {
   ChevronDown,
   ClipboardCheck,
   Clock,
-  FolderOpen,
   GraduationCap,
   LogOut,
   Pencil,
@@ -118,9 +117,9 @@ function DetailField({
 }) {
   return (
     <div
-      className={`rounded-[14px] bg-[#F5F7FD] border border-[#E6EBF7] px-4 py-3 ${className}`}
+      className={`rounded-[10px] bg-[#F5F7FD] border border-[#E6EBF7] px-3 py-2 ${className}`}
     >
-      <dt className="text-[12px] font-semibold tracking-[0.25px] text-[#686F7D] mb-1">
+      <dt className="text-[11px] font-semibold tracking-[0.25px] text-[#686F7D]">
         {label}
       </dt>
       {badge && value ? (
@@ -130,7 +129,7 @@ function DetailField({
           </span>
         </dd>
       ) : href && value ? (
-        <dd className="text-[16px] leading-6 font-medium">
+        <dd className="text-[14px] leading-5 font-medium">
           <a
             href={href}
             className="text-[#3366CC] hover:text-[#2259BF] underline-offset-2 hover:underline break-all"
@@ -140,7 +139,7 @@ function DetailField({
         </dd>
       ) : (
         <dd
-          className={`text-[16px] leading-6 font-medium text-[#191B22] break-words ${
+          className={`text-[14px] leading-5 font-medium text-[#191B22] break-words ${
             tabular ? "tabular-nums" : ""
           }`}
         >
@@ -163,21 +162,21 @@ function ProfileCard({
   children: React.ReactNode;
 }) {
   return (
-    <article className="bg-white rounded-[24px] overflow-hidden border border-[#D5DDF0] shadow-[0_1px_2px_rgba(0,44,112,0.08),0_16px_36px_-16px_rgba(0,44,112,0.28)] h-full">
-      <header className="flex items-center justify-between px-6 sm:px-8 py-5 border-b border-[#D5DDF0] bg-gradient-to-br from-[#E4ECFC] to-[#F8FAFF]">
+    <article className="bg-white rounded-[16px] overflow-hidden border border-[#D5DDF0] shadow-[0_1px_2px_rgba(0,44,112,0.08),0_16px_36px_-16px_rgba(0,44,112,0.28)] h-full">
+      <header className="flex items-center justify-between px-5 py-3 border-b border-[#D5DDF0] bg-gradient-to-br from-[#E4ECFC] to-[#F8FAFF]">
         <div>
-          <span className="block text-[12px] font-semibold uppercase tracking-[0.8px] text-[#686F7D] mb-1">
+          <span className="block text-[11px] font-semibold uppercase tracking-[0.8px] text-[#686F7D]">
             {eyebrow}
           </span>
-          <h2 className="text-[20px] font-semibold tracking-[-0.15px] text-[#191B22]">
+          <h2 className="text-[16px] font-semibold tracking-[-0.15px] text-[#191B22]">
             {title}
           </h2>
         </div>
-        <div className="w-11 h-11 rounded-[16px] bg-gradient-to-br from-[#4A7FE0] to-[#1E429F] text-white shadow-[0_6px_14px_-4px_rgba(30,66,159,0.45)] flex items-center justify-center shrink-0">
-          <Icon size={22} aria-hidden="true" />
+        <div className="w-9 h-9 rounded-[12px] bg-gradient-to-br from-[#4A7FE0] to-[#1E429F] text-white shadow-[0_6px_14px_-4px_rgba(30,66,159,0.45)] flex items-center justify-center shrink-0">
+          <Icon size={18} aria-hidden="true" />
         </div>
       </header>
-      <div className="p-6 sm:p-8">{children}</div>
+      <div className="p-4 sm:p-5">{children}</div>
     </article>
   );
 }
@@ -325,34 +324,32 @@ export default function ProfilePage() {
     <div className="min-h-screen flex flex-col bg-[#EDF1F9] text-[#191B22] antialiased">
       {/* ── TOP BAR PUTIH (TANPA SIDEBAR) ── */}
       <header className="sticky top-0 z-30 bg-white border-b border-[#E2E6F0]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 h-20 flex items-center justify-between gap-6">
-          {/* Logo & Nama Sistem */}
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 h-16 flex items-center justify-between gap-4">
+          {/* Logo & Nama Instansi */}
           <Link
             href="/Homepage/Profile"
-            className="flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3366CC] rounded-[12px]"
+            className="flex items-center gap-2.5 min-w-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3366CC] rounded-[12px]"
           >
-            <div className="w-10 h-10 rounded-[12px] bg-[#3366CC] flex items-center justify-center text-white shadow-sm shrink-0 overflow-hidden p-1">
-              <Image
-                src="/pusbanglin-logo.png"
-                alt="Logo Pusbanglin"
-                width={32}
-                height={32}
-                className="w-full h-full object-contain"
-                priority
-              />
-            </div>
-            <div className="flex flex-col">
-              <span className="text-[16px] font-semibold text-[#191B22] leading-tight">
-                Portal Karyawan
+            <Image
+              src="/pusbanglin-logo.png"
+              alt="Logo Pusbanglin"
+              width={36}
+              height={36}
+              className="w-9 h-9 shrink-0 object-contain"
+              priority
+            />
+            <div className="flex flex-col min-w-0">
+              <span className="text-[13px] sm:text-[14px] font-bold text-[#191B22] leading-tight truncate">
+                Pusat Pengembangan dan Pelindungan Bahasa dan Sastra
               </span>
-              <span className="text-[13px] text-[#686F7D] leading-tight">
-                Sistem Manajemen Pegawai
+              <span className="text-[12px] text-[#686F7D] leading-tight truncate">
+                Portal Pegawai
               </span>
             </div>
           </Link>
 
           {/* Kanan: Notifikasi & Pil Profil */}
-          <div className="flex items-center gap-3 sm:gap-4">
+          <div className="flex items-center gap-2.5 sm:gap-3 shrink-0">
             {/* Tombol Lonceng Notifikasi */}
             <div className="relative" ref={notifRef}>
               <button
@@ -364,13 +361,13 @@ export default function ProfilePage() {
                   setProfileOpen(false);
                   setNotifOpen((prev) => !prev);
                 }}
-                className="relative inline-flex items-center justify-center w-11 h-11 rounded-full bg-[#F0F2F8] text-[#5A5E6B] hover:bg-[#EEF2FC] hover:text-[#3366CC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3366CC] transition-colors duration-150 cursor-pointer"
+                className="relative inline-flex items-center justify-center w-10 h-10 rounded-full bg-[#F0F2F8] text-[#5A5E6B] hover:bg-[#EEF2FC] hover:text-[#3366CC] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3366CC] transition-colors duration-150 cursor-pointer"
               >
-                <Bell size={20} />
+                <Bell size={18} />
                 <span
                   role="status"
                   aria-label="Notifikasi baru"
-                  className="absolute top-2.5 right-2.5 w-2.5 h-2.5 rounded-full bg-[#3366CC] ring-2 ring-white"
+                  className="absolute top-2 right-2 w-2 h-2 rounded-full bg-[#3366CC] ring-2 ring-white"
                 />
               </button>
 
@@ -420,6 +417,8 @@ export default function ProfilePage() {
               )}
             </div>
 
+            <span className="h-6 w-px bg-[#E2E6F0]" aria-hidden="true" />
+
             {/* Pil Profil dengan Dropdown */}
             <div className="relative" ref={profileRef}>
               <button
@@ -430,34 +429,34 @@ export default function ProfilePage() {
                   setNotifOpen(false);
                   setProfileOpen((prev) => !prev);
                 }}
-                className="flex items-center gap-3 pl-2 pr-3 sm:pr-4 py-1.5 rounded-full bg-[#F5F7FB] hover:bg-[#EEF2FC]/60 border border-[#E2E6F0] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3366CC] cursor-pointer"
+                className="h-10 flex items-center gap-2.5 pl-1 pr-2.5 sm:pr-3 rounded-full bg-[#F5F7FB] hover:bg-[#EEF2FC]/60 border border-[#E2E6F0] transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3366CC] cursor-pointer"
               >
-                <div className="relative w-9 h-9 rounded-full overflow-hidden border border-[#E2E6F0] bg-[#3366CC] flex items-center justify-center shrink-0">
+                <div className="relative w-8 h-8 rounded-full overflow-hidden border border-[#E2E6F0] bg-[#3366CC] flex items-center justify-center shrink-0">
                   {displayPhoto ? (
                     <Image
                       src={displayPhoto}
                       alt={displayName}
                       fill
-                      sizes="36px"
+                      sizes="32px"
                       className="object-cover object-top"
                       onError={() => setImageError(true)}
                     />
                   ) : (
-                    <span className="text-white text-[12px] font-bold">
+                    <span className="text-white text-[11px] font-bold">
                       {getInitials(displayName)}
                     </span>
                   )}
                 </div>
-                <div className="hidden sm:block text-left max-w-[160px]">
-                  <p className="text-[14px] font-semibold text-[#191B22] leading-tight truncate">
+                <div className="hidden sm:block text-left max-w-[150px]">
+                  <p className="text-[13px] font-semibold text-[#191B22] leading-tight truncate">
                     {isLoading ? "Memuat..." : displayName}
                   </p>
-                  <p className="text-[13px] text-[#686F7D] leading-tight truncate">
+                  <p className="text-[11px] text-[#686F7D] leading-tight truncate">
                     {employee?.jabatan || "Karyawan"}
                   </p>
                 </div>
                 <ChevronDown
-                  size={18}
+                  size={16}
                   className="text-[#5A5E6B] shrink-0"
                   aria-hidden="true"
                 />
@@ -482,17 +481,6 @@ export default function ProfilePage() {
                       Pengaturan Akun
                     </span>
                   </button>
-                  <Link
-                    href="/Homepage/berkas"
-                    role="menuitem"
-                    onClick={() => setProfileOpen(false)}
-                    className="flex items-center gap-3 px-4 py-2.5 text-[#191B22] hover:bg-[#EEF2FC] hover:text-[#3366CC] transition-colors duration-150"
-                  >
-                    <FolderOpen size={18} />
-                    <span className="text-[14px] font-semibold">
-                      Kelola Berkas
-                    </span>
-                  </Link>
                   <div className="my-1 border-t border-[#E2E6F0]" />
                   <button
                     type="button"
@@ -513,7 +501,7 @@ export default function ProfilePage() {
       {/* ── KONTEN UTAMA (SATU HALAMAN LENGKAP) ── */}
       <main
         id="top"
-        className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 py-6 sm:py-8 flex flex-col gap-6"
+        className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-8 lg:px-10 py-6 sm:py-8 flex flex-col gap-4"
       >
         {/* LOADING */}
         {isLoading && (
@@ -747,13 +735,13 @@ export default function ProfilePage() {
             </section>
 
             {/* ── BARIS 1: DATA PRIBADI & DATA KEPEGAWAIAN ── */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
               <ProfileCard
                 eyebrow="INFORMASI PERSONAL"
                 title="Data Pribadi"
                 icon={User}
               >
-                <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <dl className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">
                   <DetailField label="Nama Lengkap" value={displayName} />
                   <DetailField label="NIK" value={employee.nomor_ktp} tabular />
                   <DetailField
@@ -794,7 +782,7 @@ export default function ProfilePage() {
                         ? `mailto:${employee.email || loggedUser?.email}`
                         : undefined
                     }
-                    className="sm:col-span-2"
+                    className="sm:col-span-2 xl:col-span-3"
                   />
                 </dl>
               </ProfileCard>
@@ -804,7 +792,7 @@ export default function ProfilePage() {
                 title="Data Karyawan"
                 icon={Briefcase}
               >
-                <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <dl className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">
                   <DetailField label="NIP" value={employee.nip} tabular />
                   <DetailField label="Jabatan" value={employee.jabatan} />
                   <DetailField
@@ -837,15 +825,15 @@ export default function ProfilePage() {
             </div>
 
             {/* ── BARIS 2: GAJI BERKALA (KGB) & KENAIKAN PANGKAT (KP) ── */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
               <ProfileCard
                 eyebrow="KOMPENSASI"
                 title="Gaji Berkala"
                 icon={CalendarDays}
               >
                 {kgbInfo ? (
-                  <div className="space-y-6">
-                    <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="space-y-4">
+                    <dl className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">
                       <DetailField
                         label="Kenaikan Terakhir"
                         value={kgbInfo.tmtKgbTerakhirFormatted}
@@ -898,7 +886,7 @@ export default function ProfilePage() {
                 icon={TrendingUp}
               >
                 {kpInfo ? (
-                  <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <dl className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">
                     <DetailField
                       label="Pangkat Saat Ini"
                       value={employee.pangkat_golongan}
@@ -956,7 +944,7 @@ export default function ProfilePage() {
             </div>
 
             {/* ── BARIS 3: JAM BELAJAR (JP) & PENSIUN ── */}
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 items-stretch">
               <ProfileCard
                 eyebrow="PENGEMBANGAN KOMPETENSI"
                 title="Jam Belajar"
@@ -964,7 +952,7 @@ export default function ProfilePage() {
               >
                 {jpInfo ? (
                   <div className="space-y-5">
-                    <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <dl className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">
                       <DetailField
                         label="Total Jam Tahun Ini"
                         value={`${jpInfo.jp} Jam`}
@@ -981,8 +969,8 @@ export default function ProfilePage() {
                         }
                         tabular
                       />
-                      <div className="sm:col-span-2 rounded-[14px] bg-[#F5F7FD] border border-[#E6EBF7] px-4 py-3">
-                        <dt className="text-[12px] font-semibold tracking-[0.25px] text-[#686F7D] mb-1">
+                      <div className="sm:col-span-2 xl:col-span-1 rounded-[10px] bg-[#F5F7FD] border border-[#E6EBF7] px-3 py-2">
+                        <dt className="text-[11px] font-semibold tracking-[0.25px] text-[#686F7D]">
                           Status Capaian
                         </dt>
                         <dd className="mt-0.5">
@@ -1040,7 +1028,7 @@ export default function ProfilePage() {
                 icon={CalendarClock}
               >
                 {pensionInfo ? (
-                  <dl className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <dl className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-2">
                     <DetailField
                       label="Batas Usia Pensiun"
                       value={`${pensionInfo.bup} Tahun (${pensionInfo.kategori})`}
@@ -1064,7 +1052,7 @@ export default function ProfilePage() {
                       label="Status"
                       value={pensionInfo.statusLabel}
                       badge
-                      className="sm:col-span-2"
+                      className="sm:col-span-2 xl:col-span-2"
                     />
                   </dl>
                 ) : (
@@ -1086,14 +1074,14 @@ export default function ProfilePage() {
                   <table className="w-full text-left text-[13px] border-collapse min-w-[700px]">
                     <thead>
                       <tr className="bg-[#E4ECFC] border-y border-[#D5DDF0] text-[12px] font-semibold text-[#1E429F] uppercase tracking-wider">
-                        <th className="py-3 px-4">Tahun</th>
-                        <th className="py-3 px-4 text-center">Alpha</th>
-                        <th className="py-3 px-4 text-center">Terlambat</th>
-                        <th className="py-3 px-4 text-center">Pulang Awal</th>
-                        <th className="py-3 px-4 text-center">Lupa Datang</th>
-                        <th className="py-3 px-4 text-center">Lupa Pulang</th>
-                        <th className="py-3 px-4 text-center">Ek. Lupa Absen</th>
-                        <th className="py-3 px-4 text-center">Total Alpha Ek.</th>
+                        <th className="py-2 px-3">Tahun</th>
+                        <th className="py-2 px-3 text-center">Alpha</th>
+                        <th className="py-2 px-3 text-center">Terlambat</th>
+                        <th className="py-2 px-3 text-center">Pulang Awal</th>
+                        <th className="py-2 px-3 text-center">Lupa Datang</th>
+                        <th className="py-2 px-3 text-center">Lupa Pulang</th>
+                        <th className="py-2 px-3 text-center">Ek. Lupa Absen</th>
+                        <th className="py-2 px-3 text-center">Total Alpha Ek.</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-[#E2E6F0]">
@@ -1109,28 +1097,28 @@ export default function ProfilePage() {
                             key={`${att.employee_id}-${att.attendance_year}`}
                             className="even:bg-[#F8FAFF] hover:bg-[#EEF2FC] transition-colors"
                           >
-                            <td className="py-3.5 px-4 font-semibold text-[#191B22] tabular-nums">
+                            <td className="py-2 px-3 font-semibold text-[#191B22] tabular-nums">
                               {att.attendance_year}
                             </td>
-                            <td className="py-3.5 px-4 text-center tabular-nums">
+                            <td className="py-2 px-3 text-center tabular-nums">
                               {att.alpha_days} hari
                             </td>
-                            <td className="py-3.5 px-4 text-center tabular-nums">
+                            <td className="py-2 px-3 text-center tabular-nums">
                               {att.late_minutes} mnt
                             </td>
-                            <td className="py-3.5 px-4 text-center tabular-nums">
+                            <td className="py-2 px-3 text-center tabular-nums">
                               {att.early_leave_minutes} mnt
                             </td>
-                            <td className="py-3.5 px-4 text-center tabular-nums">
+                            <td className="py-2 px-3 text-center tabular-nums">
                               {att.forgot_clock_in_count}x
                             </td>
-                            <td className="py-3.5 px-4 text-center tabular-nums">
+                            <td className="py-2 px-3 text-center tabular-nums">
                               {att.forgot_clock_out_count}x
                             </td>
-                            <td className="py-3.5 px-4 text-center font-medium tabular-nums">
+                            <td className="py-2 px-3 text-center font-medium tabular-nums">
                               {eqForgot} hari
                             </td>
-                            <td className="py-3.5 px-4 text-center">
+                            <td className="py-2 px-3 text-center">
                               <span
                                 className={`inline-block whitespace-nowrap px-3 py-0.5 rounded-full text-[12px] font-semibold ${
                                   totalEq === 0
@@ -1195,16 +1183,9 @@ export default function ProfilePage() {
                 </button>
               </div>
               <p className="text-[13px] text-[#5A5E6B] leading-relaxed bg-[#F5F7FB] border border-[#E2E6F0] rounded-[16px] p-4">
-                Jika terdapat data pribadi, jabatan, golongan, atau NIP yang perlu diperbarui, silakan hubungi bagian Kepegawaian (Admin) Pusbanglin. Untuk mengelola berkas seperti KTP, KK, atau Ijazah, buka halaman <strong>Kelola Berkas</strong>.
+                Jika terdapat data pribadi, jabatan, golongan, atau NIP yang perlu diperbarui, silakan hubungi bagian Kepegawaian (Admin) Pusbanglin.
               </p>
               <div className="flex justify-end gap-2 pt-2">
-                <Link
-                  href="/Homepage/berkas"
-                  onClick={() => setEditModalOpen(false)}
-                  className="px-4 py-2 rounded-[12px] text-[13px] font-semibold text-[#1E429F] bg-[#EEF2FC] hover:bg-[#D9E2FF] transition-colors"
-                >
-                  Kelola Berkas
-                </Link>
                 <button
                   type="button"
                   onClick={() => setEditModalOpen(false)}
